@@ -1,0 +1,121 @@
+/* =========================================================
+   ESQUEMA GOLD – dimensiones normales + vistas de hechos
+   ========================================================= */
+CREATE SCHEMA IF NOT EXISTS gold;
+SET search_path = gold;
+
+/* ---------- 1. Dimensiones ---------- */
+CREATE TABLE dim_customer (
+    customer_key   varchar(20) PRIMARY KEY,
+    account_name   text,
+    industry       text,
+    annual_revenue numeric(15,2),
+    address        text,
+    owner_user_id  varchar(20)
+);
+
+CREATE TABLE dim_product (
+    product_key varchar(20) PRIMARY KEY,
+    product_name text,
+    category     text,
+    unit_price   numeric(15,2),
+    cost_price   numeric(15,2),
+    margin_std   numeric,
+    is_active    boolean
+);
+
+CREATE TABLE dim_user (
+    user_key  varchar(20) PRIMARY KEY,
+    username  varchar(50),
+    role      text,
+    start_date timestamp
+);
+
+CREATE TABLE dim_stage (
+    stage_key  text PRIMARY KEY,
+    stage_name text
+);
+
+CREATE TABLE dim_supplier (
+    supplier_key varchar(20) PRIMARY KEY,
+    supplier_name text,
+    contact_name text,
+    phone_clean  text,
+    email        text
+);
+
+CREATE TABLE dim_contact (
+    contact_key text PRIMARY KEY,
+    first_name  text,
+    last_name   text,
+    email       text,
+    phone_clean text,
+    account_id  text
+);
+
+CREATE TABLE dim_carrier (
+    carrier_key  text PRIMARY KEY,
+    carrier_name text
+);
+
+/* ---------- 2. Hechos / vistas ---------- */
+
+/* 2.1 Ventas */
+CREATE OR REPLACE VIEW fact_sales AS
+SELECT
+    oli.line_item_id                         AS sales_key,
+    o.order_date                             AS order_date,
+    o.account_id                             AS customer_key,
+    oli.product_id                           AS product_key,
+    o.sales_rep_user_id                      AS user_key,
+    oli.quantity,
+    oli.unit_price,
+    oli.line_total                           AS revenue,
+    (oli.unit_price - p.cost_price)*oli.quantity::numeric AS margin,
+    SUM(oli.line_total) OVER (
+        PARTITION BY o.account_id
+        ORDER BY o.order_date
+        ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+    )                                        AS running_revenue
+FROM core.erp_order_line_items  oli
+JOIN core.erp_orders           o   ON o.order_id   = oli.order_id
+JOIN core.erp_products         p   ON p.product_id = oli.product_id;
+
+/* 2.2 Oportunidades */
+CREATE OR REPLACE VIEW fact_opportunity AS
+SELECT
+    o.opportunity_id                        AS oppty_key,
+    o.created_at::date                      AS created_date,
+    o.close_date                            AS close_date,
+    o.account_id                            AS customer_key,
+    o.owner_user_id                         AS user_key,
+    initcap(o.stage)                        AS stage,
+    o.amount,
+    o.probability_pct                       AS probability,
+    CASE WHEN o.close_date IS NOT NULL
+         THEN o.close_date - o.created_at::date
+    END                                     AS cycle_days,
+    ROW_NUMBER() OVER (
+        PARTITION BY o.stage ORDER BY o.amount DESC
+    )                                       AS rank_in_stage
+FROM core.crm_opportunities o
+JOIN gold.dim_stage s ON s.stage_name = initcap(o.stage);
+
+/* 2.3 Cubo de ventas */
+CREATE OR REPLACE VIEW sales_cube AS
+SELECT
+    EXTRACT(year  FROM fs.order_date) AS year,
+    EXTRACT(month FROM fs.order_date) AS month,
+    p.category,
+    c.industry,
+    SUM(fs.revenue) AS revenue,
+    SUM(fs.margin)  AS margin
+FROM gold.fact_sales fs
+JOIN gold.dim_product  p ON p.product_key  = fs.product_key
+JOIN gold.dim_customer c ON c.customer_key = fs.customer_key
+GROUP BY GROUPING SETS (
+    (year, month, p.category, c.industry),
+    (year, p.category),
+    (p.category),
+    ()
+);

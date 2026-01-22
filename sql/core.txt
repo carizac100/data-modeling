@@ -1,0 +1,158 @@
+/* =========================================================
+   ESQUEMA CORE – tipos correctos + claves + FKs
+   ========================================================= */
+CREATE SCHEMA IF NOT EXISTS core;
+SET search_path = core;
+
+/* ---------- 1. Usuarios CRM ---------- */
+CREATE TABLE crm_users (
+    user_id    varchar(20) PRIMARY KEY,
+    username   varchar(50) UNIQUE NOT NULL,
+    "role"     varchar(50) NOT NULL,
+    start_date timestamp   DEFAULT CURRENT_TIMESTAMP
+);
+
+/* ---------- 2. Cuentas / Clientes ---------- */
+CREATE TABLE crm_accounts (
+    account_id            varchar(20) PRIMARY KEY,
+    account_owner_user_id varchar(20) REFERENCES core.crm_users(user_id) ON DELETE SET NULL,
+    account_name          varchar(100) NOT NULL,
+    industry              varchar(50),
+    address               text,
+    annual_revenue        numeric(15,2),
+    created_date          date
+);
+
+/* ---------- 3. Contactos ---------- */
+CREATE TABLE crm_contacts (
+    contact_id varchar(20) PRIMARY KEY,
+    account_id varchar(20) NOT NULL
+              REFERENCES core.crm_accounts(account_id) ON DELETE CASCADE,
+    first_name varchar(50) NOT NULL,
+    last_name  varchar(50) NOT NULL,
+    email      varchar(100),
+    phone      varchar(30)
+);
+CREATE INDEX idx_contacts_account ON crm_contacts(account_id);
+
+/* ---------- 4. Oportunidades ---------- */
+CREATE TABLE crm_opportunities (
+    opportunity_id  varchar(20) PRIMARY KEY,
+    account_id      varchar(20) NOT NULL
+                    REFERENCES core.crm_accounts(account_id) ON DELETE CASCADE,
+    contact_id      varchar(20)
+                    REFERENCES core.crm_contacts(contact_id) ON DELETE SET NULL,
+    owner_user_id   varchar(20)
+                    REFERENCES core.crm_users(user_id)      ON DELETE SET NULL,
+    opportunity_name varchar(100) NOT NULL,
+    stage           varchar(50)  DEFAULT 'Prospecting',
+    amount          numeric(15,2),
+    probability_pct numeric(5,2) CHECK (probability_pct BETWEEN 0 AND 100),
+    expected_revenue numeric(15,2),
+    created_at      timestamp    DEFAULT CURRENT_TIMESTAMP,
+    close_date      date
+);
+CREATE INDEX idx_oppty_stage_account ON crm_opportunities(stage, account_id);
+
+/* ---------- 5. Actividades CRM ---------- */
+CREATE TABLE crm_activities (
+    activity_id   varchar(20) PRIMARY KEY,
+    user_id       varchar(20) NOT NULL
+                 REFERENCES core.crm_users(user_id),
+    opportunity_id varchar(20)
+                 REFERENCES core.crm_opportunities(opportunity_id) ON DELETE CASCADE,
+    activity_type varchar(50) NOT NULL,
+    notes         text,
+    activity_date date DEFAULT CURRENT_DATE
+);
+CREATE INDEX idx_act_user   ON crm_activities(user_id);
+CREATE INDEX idx_act_oppty  ON crm_activities(opportunity_id);
+
+/* ---------- 6. Proveedores ERP ---------- */
+CREATE TABLE erp_suppliers (
+    supplier_id   varchar(20) PRIMARY KEY,
+    supplier_name varchar(100),
+    contact_name  varchar(50),
+    phone_number  varchar(20),
+    email         varchar(100)
+);
+
+/* ---------- 7. Productos ERP ---------- */
+CREATE TABLE erp_products (
+    product_id   varchar(20) PRIMARY KEY,
+    product_name varchar(100) NOT NULL,
+    is_active    boolean      DEFAULT true,
+    category     varchar(80),
+    unit_price   numeric(15,2) CHECK (unit_price >= 0),
+    cost_price   numeric(15,2),
+    supplier_id  varchar(20)
+               REFERENCES core.erp_suppliers(supplier_id),
+    created_at   timestamp DEFAULT CURRENT_TIMESTAMP
+);
+
+/* ---------- 8. Inventario ---------- */
+CREATE TABLE erp_inventory (
+    inventory_id       varchar(20) PRIMARY KEY,
+    product_id         varchar(20)
+                     REFERENCES core.erp_products(product_id),
+    warehouse_location varchar(100),
+    current_stock      int,
+    last_updated_at    timestamp DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX idx_inventory_product ON erp_inventory(product_id);
+
+/* ---------- 9. Órdenes ERP ---------- */
+CREATE TABLE erp_orders (
+    order_id        varchar(20) PRIMARY KEY,
+    account_id      varchar(20)
+                  REFERENCES core.crm_accounts(account_id),
+    sales_rep_user_id varchar(20)
+                  REFERENCES core.crm_users(user_id),
+    order_date      date DEFAULT CURRENT_DATE,
+    status          varchar(50),
+    total_amount    numeric(15,2),
+    address         text
+);
+CREATE INDEX idx_orders_account  ON erp_orders(account_id);
+CREATE INDEX idx_orders_salesrep ON erp_orders(sales_rep_user_id);
+
+/* ----------10. Detalle de línea ---------- */
+CREATE TABLE erp_order_line_items (
+    line_item_id varchar(20) PRIMARY KEY,
+    order_id     varchar(20)
+               REFERENCES core.erp_orders(order_id) ON DELETE CASCADE,
+    product_id   varchar(20)
+               REFERENCES core.erp_products(product_id),
+    quantity     int          CHECK (quantity > 0),
+    unit_price   numeric(15,2),
+    line_total   numeric(15,2) GENERATED ALWAYS AS (quantity*unit_price) STORED
+);
+CREATE INDEX idx_li_order   ON erp_order_line_items(order_id);
+CREATE INDEX idx_li_product ON erp_order_line_items(product_id);
+
+/* ----------11. Facturas ---------- */
+CREATE TABLE erp_invoices (
+    invoice_id   varchar(20) PRIMARY KEY,
+    order_id     varchar(20)
+               REFERENCES core.erp_orders(order_id) ON DELETE CASCADE,
+    invoice_date date DEFAULT CURRENT_DATE,
+    amount       numeric(15,2),
+    status       varchar(50)
+);
+CREATE INDEX idx_invoice_order ON erp_invoices(order_id);
+
+/* ----------12. Envíos ---------- */
+CREATE TABLE erp_shipments (
+    shipment_id      varchar(20) PRIMARY KEY,
+    order_id         varchar(20)
+                    REFERENCES core.erp_orders(order_id) ON DELETE CASCADE,
+    invoice_id       varchar(20)
+                    REFERENCES core.erp_invoices(invoice_id),
+    shipping_carrier varchar(50),
+    tracking_number  varchar(100),
+    shipment_status  varchar(50),
+    shipment_date    date,
+    delivery_date    date
+);
+CREATE INDEX idx_ship_order   ON erp_shipments(order_id);
+CREATE INDEX idx_ship_invoice ON erp_shipments(invoice_id);

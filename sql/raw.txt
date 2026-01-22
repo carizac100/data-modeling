@@ -1,0 +1,141 @@
+/* =========================================================
+   ESQUEMA RAW  –  TABLAS “landing” solo texto
+   ========================================================= */
+CREATE SCHEMA IF NOT EXISTS raw;
+SET search_path = raw;
+
+/* ---------- 1. CRM ---------- */
+DROP TABLE IF EXISTS crm_accounts;
+CREATE TABLE crm_accounts (
+    account_id            text,
+    account_name          text,
+    industry              text,
+    billing_city          text,
+    billing_state         text,
+    billing_country       text,
+    account_owner_user_id text,
+    created_date          text,
+    annual_revenue        text
+);
+
+DROP TABLE IF EXISTS crm_users;
+CREATE TABLE crm_users (
+    user_id   text,
+    username  text,
+    full_name text,
+    role      text,
+    start_date text
+);
+
+DROP TABLE IF EXISTS crm_contacts;
+CREATE TABLE crm_contacts (
+    contact_id         text,
+    account_id         text,
+    first_name         text,
+    last_name          text,
+    email              text,
+    phone              text,
+    title              text,
+    last_activity_date text
+);
+
+DROP TABLE IF EXISTS crm_opportunities;
+CREATE TABLE crm_opportunities (
+    opportunity_id     text,
+    account_id         text,
+    contact_id         text,
+    opportunity_name   text,
+    stage              text,
+    amount             text,
+    expected_revenue   text,
+    probability_percent text,
+    owner_user_id      text,
+    created_date       text,
+    close_date         text          -- lo dejamos texto para no fallar al cargar formatos mixtos
+);
+
+DROP TABLE IF EXISTS crm_activities;
+CREATE TABLE crm_activities (
+    activity_id      text,
+    activity_type    text,
+    activity_date    text,
+    contact_id       text,
+    opportunity_id   text,
+    notes            text,
+    creator_user_id  text,
+    duration_minutes text
+);
+
+/* ---------- 2. ERP ---------- */
+DROP TABLE IF EXISTS erp_suppliers;
+CREATE TABLE erp_suppliers (
+    supplier_id    text,
+    supplier_name  text,
+    contact_person text,
+    phone          text,
+    email          text
+);
+
+DROP TABLE IF EXISTS erp_products;
+CREATE TABLE erp_products (
+    product_id       text,
+    product_name     text,
+    product_category text,
+    unit_price       text,
+    cost_price       text,
+    supplier_id      text,
+    is_active        text
+);
+
+DROP TABLE IF EXISTS erp_inventory;
+CREATE TABLE erp_inventory (
+    inventory_id       text,
+    product_id         text,
+    warehouse_location text,
+    current_stock      text,
+    last_updated_date  text
+);
+
+DROP TABLE IF EXISTS erp_orders;
+CREATE TABLE erp_orders (
+    order_id             text,
+    customer_account_id  text,
+    order_date           text,
+    total_amount         text,
+    order_status         text,
+    sales_rep_user_id    text,
+    shipping_city        text,
+    shipping_state       text,
+    shipping_country     text
+);
+
+DROP TABLE IF EXISTS erp_order_line_items;
+CREATE TABLE erp_order_line_items (
+    order_line_item_id text,
+    order_id           text,
+    product_id         text,
+    quantity           text,
+    unit_price_at_sale text,
+    line_total         text
+);
+
+DROP TABLE IF EXISTS erp_invoices;
+CREATE TABLE erp_invoices (
+    invoice_id     text,
+    order_id       text,
+    invoice_date   text,
+    invoice_amount text,
+    payment_status text
+);
+
+DROP TABLE IF EXISTS erp_shipments;
+CREATE TABLE erp_shipments (
+    shipment_id     text,
+    order_id        text,
+    invoice_id      text,
+    shipment_date   text,
+    delivery_date   text,
+    shipping_carrier text,
+    tracking_number text,
+    shipment_status text
+);

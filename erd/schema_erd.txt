@@ -1,0 +1,2525 @@
+-- =========================
+-- Header / Esquema
+-- =========================
+CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
+CREATE SCHEMA IF NOT EXISTS cano_mgmt;
+SET search_path TO cano_mgmt;
+
+-- ============================================================
+-- Núcleo: Company / Contacts / Projects (dimensiones principales)
+-- ============================================================
+CREATE TABLE IF NOT EXISTS cano_mgmt.company (
+  company_id integer PRIMARY KEY,
+  name text,
+  type_of_company_id integer,
+  type_of_business text,
+  incorp_place_name text,
+  incorp_date timestamp,
+  years_in_business numeric(18,4),
+  license_info text,
+  banking_info text,
+  number_of_employees numeric(18,4),
+  percent_wrk_as_gc numeric(18,4),
+  percent_wrk_as_sc numeric(18,4),
+  max_contract_value numeric(18,4),
+  max_contract_period numeric(18,4),
+  avg_annual_work_value numeric(18,4),
+  in_litigation_now boolean,
+  litigation_info text,
+  is_bondable boolean,
+  bonding_capacity numeric(18,4),
+  bonding_company text,
+  is_union boolean,
+  is_open_shop boolean,
+  is_prevailing_wage boolean,
+  is_other_lab_type boolean,
+  other_lab_type text,
+  in_nat_union_agreement boolean,
+  in_loc_union_agreement boolean,
+  union_info text,
+  is_wbe boolean,
+  is_mbe boolean,
+  is_dbe boolean,
+  is_vbe boolean,
+  is_sbe boolean,
+  is_state boolean,
+  is_federal boolean,
+  is_other_class boolean,
+  other_class text,
+  class_certified_by text,
+  dun_brad_number text,
+  dun_brad_rate text,
+  internal_rating text,
+  insurance_contact text,
+  insurance_tel text,
+  trade text,
+  spec_section_id integer,
+  notes text,
+  division_id integer,
+  federal_id text,
+  info_supplied_by text,
+  info_supplied_by_title text,
+  info_supplied_date timestamp,
+  work_usually_subed_out numeric(18,4),
+  principals text,
+  owners text,
+  subsidiaries text,
+  num_lost_wrk_days_last_yr numeric(18,4),
+  num_lost_wrk_days_ave_last5_yr numeric(18,4),
+  num_med_treat_last_yr numeric(18,4),
+  num_med_treat_ave_last5_yr numeric(18,4),
+  num_fatalities_last_yr numeric(18,4),
+  num_fatalities_ave_last5_yr numeric(18,4),
+  safety_rec_comments text,
+  alias_id text,
+  alias_system text,
+  erpcustomer_or_vendor_id integer,
+  erpcustomer_or_vendor_code text,
+  erpcustomer_or_vendor_name text,
+  erpcustomer_or_vendor_type integer,
+  deleted boolean,
+  when_created timestamp,
+  created_by text,
+  created_by_user_id text,
+  last_modified timestamp,
+  last_modified_by text,
+  last_modified_by_user_id text,
+  guid uuid,
+  record_number text,
+  record_title text,
+  division text,
+  spec_section text,
+  type_of_company text,
+  types_of_labor text,
+  classification text,
+  erpcustomer_or_vendor_display text,
+  has_access integer,
+  display_address text
+);
+
+CREATE TABLE IF NOT EXISTS cano_mgmt.contacts (
+  contact_id integer PRIMARY KEY,
+  company_id integer,
+  address_id integer,
+  display_name text,
+  prefix_id integer,
+  first_name text,
+  middle_name text,
+  last_name text,
+  initials text,
+  title text,
+  portfolio_role_id integer,
+  tel text,
+  fax text,
+  cel text,
+  home_tel text,
+  email text,
+  notes text,
+  is_main_contact boolean,
+  is_active boolean,
+  crew_id integer,
+  trade_id integer,
+  class_id integer,
+  deleted boolean,
+  when_created timestamp,
+  created_by text,
+  created_by_user_id text,
+  last_modified timestamp,
+  last_modified_by text,
+  last_modified_by_user_id text,
+  guid uuid,
+  display_name_not_set boolean,
+  record_number text,
+  record_title text,
+  display_address text,
+  name_of_location text,
+  portfolio_role text,
+  contact_user_pk integer,
+  contact_user_id text,
+  contact_user_group_id integer,
+  contact_user_deleted boolean,
+  contact_user_user_name text,
+  company_name text,
+  company_guid uuid,
+  prefix text,
+  crew_name text,
+  trade text,
+  class text,
+  has_access integer
+);
+
+CREATE TABLE IF NOT EXISTS cano_mgmt.projects (
+  project_id integer PRIMARY KEY,
+  company_id integer,
+  name text,
+  address text,
+  description text,
+  prefix_id integer,
+  sequence text,
+  sequence_numeric integer,
+  suffix_id integer,
+  number text,
+  job_tel text,
+  job_fax text,
+  value numeric(18,4),
+  start_date timestamp,
+  finish_date timestamp,
+  project_executive_id integer,
+  project_manager_id integer,
+  project_architect_id integer,
+  construction_manager_id integer,
+  superintendent_id integer,
+  field_engineer_id integer,
+  general_notes text,
+  type_of_contract_id integer,
+  type_of_building_id integer,
+  type_of_construction_id integer,
+  country_id integer,
+  state_id integer,
+  territory_id integer,
+  region_id integer,
+  current_period_id integer,
+  forecast_start_date timestamp,
+  forecast_finish_date timestamp,
+  forecast_alloc_type integer,
+  owner text,
+  owner_addr1 text,
+  owner_addr2 text,
+  owner_by text,
+  owner_job_num text,
+  contr_name text,
+  contr_addr1 text,
+  contr_addr2 text,
+  contr_by text,
+  contr_job_num text,
+  arch_name text,
+  arch_addr1 text,
+  arch_addr2 text,
+  arch_by text,
+  arch_job_num text,
+  contract_date timestamp,
+  contract_for text,
+  notary_name text,
+  notary_state_of text,
+  notary_county_of text,
+  notary_expires timestamp,
+  disabled boolean,
+  from_email_address text,
+  trimble_connect_project_id text,
+  trimble_connect_project_name text,
+  trimble_connect_folder_id text,
+  trimble_connect_folder_name text,
+  trimble_connect_folder_path text,
+  trimble_connect_root_folder_id text,
+  trimble_connect_root_folder_path text,
+  tcmigration_error text,
+  tcmigration_in_progress boolean,
+  quick_upload_reversal_error text,
+  quick_upload_reversal_in_progress boolean,
+  tcmigration_merge_groups boolean,
+  tcas_fms boolean,
+  quick_uploads_to_tc boolean,
+  connect2_fab_folder_id text,
+  connect2_fab_folder_name text,
+  connect2_fab_folder_path text,
+  default_pdfviewer integer,
+  default_msoffice_viewer integer,
+  license_key text,
+  deleted boolean,
+  workflow_state integer,
+  is_locked boolean,
+  weather_entry_mode integer,
+  weather_automatic_start_time timestamp,
+  weather_automatic_end_time timestamp,
+  weather_country text,
+  weather_state text,
+  weather_city text,
+  weather_zip text,
+  weather_location text,
+  weather_location_id text,
+  erpproject_id integer,
+  unicode_time_zone text,
+  windows_time_zone text,
+  when_created timestamp,
+  created_by text,
+  created_by_user_id text,
+  created_by_contact_id integer,
+  last_modified timestamp,
+  last_modified_by text,
+  last_modified_by_user_id text,
+  guid uuid,
+  creator_trimble_id text,
+  how_created integer,
+  includes_samples boolean,
+  company_name text,
+  project_executive text,
+  project_executive_user_id text,
+  project_manager text,
+  project_manager_user_id text,
+  project_architect text,
+  project_architect_user_id text,
+  construction_manager text,
+  construction_manager_user_id text,
+  superintendent text,
+  superintendent_user_id text,
+  field_engineer text,
+  field_engineer_user_id text,
+  type_of_contract text,
+  type_of_building text,
+  type_of_construction text,
+  country text,
+  state text,
+  territory text,
+  region text,
+  prefix text,
+  suffix text,
+  picture text,
+  picture_name text,
+  picture_last_modified timestamp,
+  workflow_state_name text,
+  workflow_state_color text,
+  workflow_state_text_color text,
+  workflow_state_type integer,
+  workflow_state_permission_level integer,
+  created_by_display_name text,
+  has_access integer,
+  linked_to_erptype text,
+  last_activity_date timestamp,
+  record_url text,
+  projects_x007_e_name text,
+  projects_x007_e_number text,
+  projects_x007_e_company_name text,
+  projects_x007_e_address text,
+  projects_x007_e_job_tel text,
+  projects_x007_e_job_fax text,
+  company_address text,
+  project_executive_tel text,
+  project_executive_cel text,
+  project_executive_email text,
+  project_executive_address text,
+  project_executive_company_name text,
+  project_executive_company_address text,
+  project_manager_tel text,
+  project_manager_cel text,
+  project_manager_email text,
+  project_manager_address text,
+  project_manager_company_name text,
+  project_manager_company_address text,
+  project_architect_tel text,
+  project_architect_cel text,
+  project_architect_email text,
+  project_architect_address text,
+  project_architect_company_name text,
+  project_architect_company_address text,
+  construction_manager_tel text,
+  construction_manager_cel text,
+  construction_manager_email text,
+  construction_manager_address text,
+  construction_manager_company_name text,
+  construction_manager_company_address text,
+  superintendent_tel text,
+  superintendent_cel text,
+  superintendent_email text,
+  superintendent_address text,
+  superintendent_company_name text,
+  superintendent_company_address text,
+  field_engineer_tel text,
+  field_engineer_cel text,
+  field_engineer_email text,
+  field_engineer_address text,
+  field_engineer_company_name text,
+  field_engineer_company_address text,
+  current_period text,
+  current_period_from_date timestamp,
+  current_period_to_date timestamp
+);
+
+CREATE TABLE IF NOT EXISTS cano_mgmt.projects_logo (
+  project_id integer PRIMARY KEY,
+  logo_name text,
+  logo text
+);
+
+-- ==================================================
+-- Purchase Orders (PO) y sus hijos (Items, Summary)
+-- ==================================================
+CREATE TABLE IF NOT EXISTS cano_mgmt.purchase_orders (
+  poid integer,
+  ponumber text,
+  ponumber_numeric integer,
+  date timestamp,
+  description text,
+  category_id integer,
+  to_company_id integer,
+  to_contact_id integer,
+  from_company_id integer,
+  from_contact_id integer,
+  ship_to_address text,
+  reference text,
+  terms text,
+  due_date timestamp,
+  sched_delivery_date timestamp,
+  actual_delivery_date timestamp,
+  fob text,
+  delivered_via_id integer,
+  total_poamount numeric(18,4),
+  taxable_amount numeric(18,4),
+  tax_rate numeric(18,4),
+  tax_total numeric(18,4),
+  tax_invoiced numeric(18,4),
+  is_items_incl_tax boolean,
+  tax_bdgt_code_id integer,
+  invoiced_amount numeric(18,4),
+  balance numeric(18,4),
+  is_over_billing_allowed boolean,
+  is_approved_for_budget boolean,
+  items_subtotal numeric(18,4),
+  author_company_id integer,
+  author_contact_id integer,
+  shared_with integer,
+  deleted boolean,
+  workflow_state integer,
+  is_locked boolean,
+  project_id integer,
+  when_created timestamp,
+  created_by text,
+  created_by_contact_id integer,
+  created_by_user_id text,
+  last_modified timestamp,
+  last_modified_by text,
+  guid uuid,
+  last_modified_by_user_id text,
+  erpintegration_status integer,
+  erpstatus_message text,
+  erpcode text,
+  total_poquantity numeric(18,4),
+  invoiced_quantity numeric(18,4),
+  quantity_balance numeric(18,4),
+  from_signed_by_contact_id integer,
+  has_access integer,
+  record_number text,
+  record_title text,
+  to_company_name text,
+  to_contact_name text,
+  to_contact_user_id text,
+  from_company_name text,
+  from_contact_name text,
+  from_contact_user_id text,
+  from_signed_by_contact_name text,
+  from_signed_by_contact_user_id text,
+  category text,
+  delivered_via text,
+  tax_bdgt_code text,
+  workflow_state_name text,
+  workflow_state_color text,
+  workflow_state_text_color text,
+  workflow_state_type integer,
+  workflow_state_permission_level integer,
+  author_company_name text,
+  author_contact_name text,
+  author_contact_user_id text,
+  created_by_display_name text,
+  record_url text,
+  projects_x007_e_name text,
+  projects_x007_e_number text,
+  projects_x007_e_company_name text,
+  projects_x007_e_address text,
+  projects_x007_e_job_tel text,
+  projects_x007_e_job_fax text,
+  to_contact_address text,
+  to_company_address text,
+  from_contact_address text,
+  from_company_address text,
+  author_contact_address text,
+  author_company_address text
+);
+
+CREATE TABLE IF NOT EXISTS cano_mgmt.purchase_order_items (
+  poitem_id integer PRIMARY KEY,
+  poid integer,
+  item_number text,
+  bdgt_code_id integer,
+  quantity numeric(18,4),
+  item text,
+  description text,
+  uom text,
+  unit_price numeric(18,4),
+  subtotal numeric(18,4),
+  is_taxable boolean,
+  invoiced_amount numeric(18,4),
+  balance numeric(18,4),
+  reference text,
+  sort_order integer,
+  deleted boolean,
+  when_created timestamp,
+  created_by text,
+  last_modified timestamp,
+  last_modified_by text,
+  project_id integer,
+  guid uuid,
+  created_by_user_id text,
+  last_modified_by_user_id text,
+  invoiced_quantity numeric(18,4),
+  quantity_balance numeric(18,4),
+  ponumber text,
+  podescription text,
+  bdgt_code text,
+  has_access integer,
+  record_url text,
+  projects_x007_e_name text,
+  projects_x007_e_number text,
+  projects_x007_e_company_name text,
+  projects_x007_e_address text,
+  projects_x007_e_job_tel text,
+  projects_x007_e_job_fax text,
+  purchase_orders_x007_e_is_approved_for_budget boolean
+);
+
+CREATE TABLE IF NOT EXISTS cano_mgmt.purchase_order_items_with_budget_code_details (
+  poitem_id integer PRIMARY KEY,
+  poid integer,
+  item_number text,
+  bdgt_code_id integer,
+  quantity numeric(18,4),
+  item text,
+  description text,
+  uom text,
+  unit_price numeric(18,4),
+  subtotal numeric(18,4),
+  is_taxable boolean,
+  invoiced_amount numeric(18,4),
+  balance numeric(18,4),
+  reference text,
+  sort_order integer,
+  deleted boolean,
+  when_created timestamp,
+  created_by text,
+  last_modified timestamp,
+  last_modified_by text,
+  project_id integer,
+  guid uuid,
+  created_by_user_id text,
+  last_modified_by_user_id text,
+  invoiced_quantity numeric(18,4),
+  quantity_balance numeric(18,4),
+  ponumber text,
+  podescription text,
+  bdgt_code text,
+  has_access integer,
+  record_url text,
+  projects_x007_e_name text,
+  projects_x007_e_number text,
+  projects_x007_e_company_name text,
+  projects_x007_e_address text,
+  projects_x007_e_job_tel text,
+  projects_x007_e_job_fax text,
+  purchase_orders_x007_e_is_approved_for_budget boolean,
+  budget_x007_e_description text,
+  budget_code_group1 text,
+  budget_code_group1_description text,
+  budget_code_group2 text,
+  budget_code_group2_description text,
+  budget_code_group3 text,
+  budget_code_group3_description text,
+  budget_code_group4 text,
+  budget_code_group4_description text,
+  budget_code_group5 text,
+  budget_code_group5_description text,
+  budget_code_group6 text,
+  budget_code_group6_description text,
+  budget_code_group7 text,
+  budget_code_group7_description text,
+  budget_code_group8 text,
+  budget_code_group8_description text,
+  budget_code_group9 text,
+  budget_code_group9_description text
+);
+
+CREATE TABLE IF NOT EXISTS cano_mgmt.purchase_orders_summary (
+  poid integer,
+  ponumber text,
+  ponumber_numeric integer,
+  date timestamp,
+  description text,
+  category_id integer,
+  to_company_id integer,
+  to_contact_id integer,
+  from_company_id integer,
+  from_contact_id integer,
+  ship_to_address text,
+  reference text,
+  terms text,
+  due_date timestamp,
+  sched_delivery_date timestamp,
+  actual_delivery_date timestamp,
+  fob text,
+  delivered_via_id integer,
+  total_poamount numeric(18,4),
+  taxable_amount numeric(18,4),
+  tax_rate numeric(18,4),
+  tax_total numeric(18,4),
+  tax_invoiced numeric(18,4),
+  is_items_incl_tax boolean,
+  tax_bdgt_code_id integer,
+  invoiced_amount numeric(18,4),
+  balance numeric(18,4),
+  is_over_billing_allowed boolean,
+  is_approved_for_budget boolean,
+  items_subtotal numeric(18,4),
+  author_company_id integer,
+  author_contact_id integer,
+  shared_with integer,
+  deleted boolean,
+  workflow_state integer,
+  is_locked boolean,
+  project_id integer,
+  when_created timestamp,
+  created_by text,
+  created_by_contact_id integer,
+  created_by_user_id text,
+  last_modified timestamp,
+  last_modified_by text,
+  guid uuid,
+  last_modified_by_user_id text,
+  erpintegration_status integer,
+  erpstatus_message text,
+  erpcode text,
+  total_poquantity numeric(18,4),
+  invoiced_quantity numeric(18,4),
+  quantity_balance numeric(18,4),
+  from_signed_by_contact_id integer,
+  has_access integer,
+  record_number text,
+  record_title text,
+  to_company_name text,
+  to_contact_name text,
+  to_contact_user_id text,
+  from_company_name text,
+  from_contact_name text,
+  from_contact_user_id text,
+  from_signed_by_contact_name text,
+  from_signed_by_contact_user_id text,
+  category text,
+  delivered_via text,
+  tax_bdgt_code text,
+  workflow_state_name text,
+  workflow_state_color text,
+  workflow_state_text_color text,
+  workflow_state_type integer,
+  workflow_state_permission_level integer,
+  author_company_name text,
+  author_contact_name text,
+  author_contact_user_id text,
+  created_by_display_name text,
+  record_url text,
+  projects_x007_e_name text,
+  projects_x007_e_number text,
+  projects_x007_e_company_name text,
+  projects_x007_e_address text,
+  projects_x007_e_job_tel text,
+  projects_x007_e_job_fax text,
+  to_contact_address text,
+  to_company_address text,
+  from_contact_address text,
+  from_company_address text,
+  author_contact_address text,
+  author_company_address text,
+  open_assignments text,
+  courtesy_copies text
+);
+
+-- ==================================================
+-- Tablas que causaban WARN en Liam (crear primero)
+-- ==================================================
+
+-- record_links*
+CREATE TABLE IF NOT EXISTS cano_mgmt.record_links (
+  record_link_id integer PRIMARY KEY,
+  project_id integer,
+  linked_record_id integer
+);
+
+CREATE TABLE IF NOT EXISTS cano_mgmt.record_links_all (
+  record_link_id integer PRIMARY KEY,
+  project_id integer,
+  linked_record_id integer
+);
+
+CREATE TABLE IF NOT EXISTS cano_mgmt.record_links_child_records (
+  record_link_id integer PRIMARY KEY,
+  project_id integer,
+  linked_record_id integer
+);
+
+-- tcto_do_links*
+CREATE TABLE IF NOT EXISTS cano_mgmt.tcto_do_links (
+  tcto_do_link_id integer PRIMARY KEY,
+  project_id integer
+);
+
+CREATE TABLE IF NOT EXISTS cano_mgmt.tcto_do_links_all (
+  tcto_do_link_id integer PRIMARY KEY,
+  project_id integer
+);
+
+CREATE TABLE IF NOT EXISTS cano_mgmt.tcto_do_links_child_records (
+  tcto_do_link_id integer PRIMARY KEY,
+  project_id integer
+);
+
+-- subcontract / sub_contract*
+CREATE TABLE IF NOT EXISTS cano_mgmt.subcontract_co (
+  subcontract_co_id integer PRIMARY KEY,
+  contract_id integer,
+  project_id integer
+);
+
+CREATE TABLE IF NOT EXISTS cano_mgmt.subcontract_co_summary (
+  subcontract_co_id integer PRIMARY KEY,
+  contract_id integer,
+  project_id integer
+);
+
+CREATE TABLE IF NOT EXISTS cano_mgmt.sub_contract_co_with_pcoitem_links (
+  id integer PRIMARY KEY,
+  contract_id integer,
+  project_id integer
+);
+
+CREATE TABLE IF NOT EXISTS cano_mgmt.sub_contract_copcoitem_links (
+  id integer PRIMARY KEY,
+  contract_id integer,
+  company_id integer,
+  project_id integer
+);
+
+CREATE TABLE IF NOT EXISTS cano_mgmt.sub_contract_copcoitem_links_with_budget_code_details (
+  id integer PRIMARY KEY,
+  contract_id integer,
+  company_id integer,
+  project_id integer
+);
+-- ============================================
+-- PARTE 1B — CREATE TABLE (resto del modelo)
+-- ============================================
+
+-- Activity Stream
+CREATE TABLE IF NOT EXISTS cano_mgmt.activity_stream (
+  table_type integer,
+  comments text,
+  comment_type integer,
+  is_copied integer,
+  linked_table_type integer,
+  linked_table_name text,
+  linked_table_image text,
+  linked_record_id integer PRIMARY KEY,
+  linked_record_sid text,
+  photo_id integer,
+  photo_date_captured timestamp,
+  linked_record_guid uuid,
+  parent_record_guid uuid,
+  project_id integer,
+  comment_guid uuid,
+  annotation_guid uuid,
+  include_in_notifications integer,
+  promoted boolean,
+  linked_url text,
+  linked_number text,
+  linked_description text,
+  thumbnail text,
+  source integer,
+  project_is_tcas_fms boolean,
+  when_created timestamp,
+  created_by text,
+  created_by_contact_id integer,
+  created_by_user_id text,
+  created_by_display_name text,
+  last_modified timestamp,
+  last_modified_by text,
+  last_modified_by_contact_id integer,
+  last_modified_by_user_id text,
+  last_modified_by_display_name text,
+  group_key text
+);
+
+CREATE TABLE IF NOT EXISTS cano_mgmt.activity_stream_child_records (
+  table_type integer,
+  comments text,
+  comment_type integer,
+  is_copied integer,
+  linked_table_type integer,
+  linked_table_name text,
+  linked_table_image text,
+  linked_record_id integer PRIMARY KEY,
+  linked_record_sid text,
+  photo_id integer,
+  photo_date_captured timestamp,
+  linked_record_guid uuid,
+  parent_record_guid uuid,
+  project_id integer,
+  comment_guid uuid,
+  annotation_guid uuid,
+  include_in_notifications integer,
+  promoted boolean,
+  linked_url text,
+  linked_number text,
+  linked_description text,
+  thumbnail text,
+  source integer,
+  project_is_tcas_fms boolean,
+  when_created timestamp,
+  created_by text,
+  created_by_contact_id integer,
+  created_by_user_id text,
+  created_by_display_name text,
+  last_modified timestamp,
+  last_modified_by text,
+  last_modified_by_user_id text,
+  group_key text
+);
+
+-- All Links
+CREATE TABLE IF NOT EXISTS cano_mgmt.all_links (
+  table_type integer,
+  is_copied integer,
+  linked_table_type integer,
+  linked_table_name text,
+  linked_table_image text,
+  linked_record_id integer PRIMARY KEY,
+  linked_record_sid text,
+  linked_record_guid uuid,
+  parent_record_guid uuid,
+  project_id integer,
+  comment_guid uuid,
+  annotation_guid uuid,
+  include_in_notifications integer,
+  linked_url text,
+  linked_number text,
+  linked_description text,
+  thumbnail text,
+  source integer,
+  project_is_tcas_fms boolean,
+  photo_id integer,
+  photo_date_captured timestamp,
+  when_created timestamp,
+  created_by text,
+  created_by_contact_id integer,
+  created_by_user_id text,
+  created_by_display_name text,
+  last_modified timestamp,
+  last_modified_by text,
+  last_modified_by_user_id text
+);
+
+CREATE TABLE IF NOT EXISTS cano_mgmt.all_links_all (
+  table_type integer,
+  is_copied integer,
+  linked_table_type integer,
+  linked_table_name text,
+  linked_table_image text,
+  linked_record_id integer PRIMARY KEY,
+  linked_record_sid text,
+  linked_record_guid uuid,
+  parent_record_guid uuid,
+  project_id integer,
+  comment_guid uuid,
+  annotation_guid uuid,
+  include_in_notifications integer,
+  linked_url text,
+  linked_number text,
+  linked_description text,
+  thumbnail text,
+  source integer,
+  project_is_tcas_fms boolean,
+  photo_id integer,
+  photo_date_captured timestamp,
+  when_created timestamp,
+  created_by text,
+  created_by_contact_id integer,
+  created_by_user_id text,
+  created_by_display_name text,
+  last_modified timestamp,
+  last_modified_by text,
+  last_modified_by_user_id text
+);
+
+CREATE TABLE IF NOT EXISTS cano_mgmt.all_links_child_records (
+  table_type integer,
+  is_copied integer,
+  linked_table_type integer,
+  linked_table_name text,
+  linked_table_image text,
+  linked_record_id integer PRIMARY KEY,
+  linked_record_sid text,
+  photo_id integer,
+  photo_date_captured timestamp,
+  linked_record_guid uuid,
+  parent_record_guid uuid,
+  project_id integer,
+  comment_guid uuid,
+  annotation_guid uuid,
+  include_in_notifications integer,
+  linked_url text,
+  linked_number text,
+  linked_description text,
+  thumbnail text,
+  source integer,
+  project_is_tcas_fms boolean,
+  when_created timestamp,
+  created_by text,
+  created_by_contact_id integer,
+  created_by_user_id text,
+  created_by_display_name text,
+  last_modified timestamp,
+  last_modified_by text,
+  last_modified_by_user_id text
+);
+
+-- Assignees
+CREATE TABLE IF NOT EXISTS cano_mgmt.assignees (
+  assignee_id integer PRIMARY KEY,
+  linked_table_type integer,
+  linked_guid uuid,
+  company_id integer,
+  contact_id integer,
+  type integer,
+  status integer,
+  author_company_id integer,
+  author_contact_id integer,
+  sort_order integer,
+  date_created timestamp,
+  date_due timestamp,
+  date_resolved timestamp,
+  resolution_company_id integer,
+  resolution_contact_id integer,
+  deleted boolean,
+  when_created timestamp,
+  created_by text,
+  created_by_user_id text,
+  created_by_contact_id integer,
+  last_modified timestamp,
+  last_modified_by text,
+  last_modified_by_user_id text,
+  project_id integer,
+  guid uuid,
+  has_been_read boolean,
+  reminder_time timestamp,
+  company_name text,
+  contact_name text,
+  contact_email text,
+  author_company_name text,
+  author_contact_name text,
+  contact_user_id text,
+  created_by_display_name text,
+  contact_address text,
+  company_address text,
+  resolution_contact_address text,
+  resolution_company_address text,
+  author_contact_address text,
+  author_company_address text
+);
+
+CREATE TABLE IF NOT EXISTS cano_mgmt.assignees_child_records (
+  assignee_id integer PRIMARY KEY,
+  linked_table_type integer,
+  linked_guid uuid,
+  company_id integer,
+  contact_id integer,
+  type integer,
+  status integer,
+  author_company_id integer,
+  author_contact_id integer,
+  sort_order integer,
+  date_created timestamp,
+  date_due timestamp,
+  date_resolved timestamp,
+  resolution_company_id integer,
+  resolution_contact_id integer,
+  deleted boolean,
+  when_created timestamp,
+  created_by text,
+  created_by_user_id text,
+  created_by_contact_id integer,
+  last_modified timestamp,
+  last_modified_by text,
+  last_modified_by_user_id text,
+  project_id integer,
+  guid uuid,
+  has_been_read boolean,
+  reminder_time timestamp,
+  company_name text,
+  contact_name text,
+  contact_email text,
+  author_company_name text,
+  author_contact_name text,
+  contact_user_id text,
+  contact_address text,
+  company_address text,
+  author_contact_address text,
+  author_company_address text
+);
+
+-- Comments
+CREATE TABLE IF NOT EXISTS cano_mgmt.comments (
+  comment_id integer PRIMARY KEY,
+  parent_table_type integer,
+  parent_record_guid uuid,
+  type integer,
+  comments text,
+  promoted boolean,
+  deleted boolean,
+  project_id integer,
+  when_created timestamp,
+  created_by text,
+  created_by_user_id text,
+  created_by_contact_id integer,
+  last_modified timestamp,
+  last_modified_by text,
+  last_modified_by_user_id text,
+  last_modified_by_contact_id integer,
+  guid uuid,
+  created_by_display_name text,
+  last_modified_by_display_name text,
+  created_by_company text,
+  created_by_company_id integer
+);
+
+CREATE TABLE IF NOT EXISTS cano_mgmt.comments_child_records (
+  comment_id integer PRIMARY KEY,
+  parent_table_type integer,
+  parent_record_guid uuid,
+  type integer,
+  comments text,
+  promoted boolean,
+  deleted boolean,
+  project_id integer,
+  when_created timestamp,
+  created_by text,
+  created_by_user_id text,
+  created_by_contact_id integer,
+  last_modified timestamp,
+  last_modified_by text,
+  last_modified_by_user_id text,
+  last_modified_by_contact_id integer,
+  guid uuid,
+  created_by_display_name text,
+  last_modified_by_display_name text,
+  created_by_company text,
+  created_by_company_id integer
+);
+
+-- Company with optional insurance (vista extendida)
+CREATE TABLE IF NOT EXISTS cano_mgmt.company_with_optional_insurance (
+  company_id integer,
+  name text,
+  type_of_company_id integer,
+  type_of_business text,
+  incorp_place_name text,
+  incorp_date timestamp,
+  years_in_business numeric(18,4),
+  license_info text,
+  banking_info text,
+  number_of_employees numeric(18,4),
+  percent_wrk_as_gc numeric(18,4),
+  percent_wrk_as_sc numeric(18,4),
+  max_contract_value numeric(18,4),
+  max_contract_period numeric(18,4),
+  avg_annual_work_value numeric(18,4),
+  in_litigation_now boolean,
+  litigation_info text,
+  is_bondable boolean,
+  bonding_capacity numeric(18,4),
+  bonding_company text,
+  is_union boolean,
+  is_open_shop boolean,
+  is_prevailing_wage boolean,
+  is_other_lab_type boolean,
+  other_lab_type text,
+  in_nat_union_agreement boolean,
+  in_loc_union_agreement boolean,
+  union_info text,
+  is_wbe boolean,
+  is_mbe boolean,
+  is_dbe boolean,
+  is_vbe boolean,
+  is_sbe boolean,
+  is_state boolean,
+  is_federal boolean,
+  is_other_class boolean,
+  other_class text,
+  class_certified_by text,
+  dun_brad_number text,
+  dun_brad_rate text,
+  internal_rating text,
+  insurance_contact text,
+  insurance_tel text,
+  trade text,
+  spec_section_id integer,
+  notes text,
+  division_id integer,
+  federal_id text,
+  info_supplied_by text,
+  info_supplied_by_title text,
+  info_supplied_date timestamp,
+  work_usually_subed_out numeric(18,4),
+  principals text,
+  owners text,
+  subsidiaries text,
+  num_lost_wrk_days_last_yr numeric(18,4),
+  num_lost_wrk_days_ave_last5_yr numeric(18,4),
+  num_med_treat_last_yr numeric(18,4),
+  num_med_treat_ave_last5_yr numeric(18,4),
+  num_fatalities_last_yr numeric(18,4),
+  num_fatalities_ave_last5_yr numeric(18,4),
+  safety_rec_comments text,
+  alias_id text,
+  alias_system text,
+  erpcustomer_or_vendor_id integer,
+  erpcustomer_or_vendor_code text,
+  erpcustomer_or_vendor_name text,
+  erpcustomer_or_vendor_type integer,
+  deleted boolean,
+  when_created timestamp,
+  created_by text,
+  created_by_user_id text,
+  last_modified timestamp,
+  last_modified_by text,
+  last_modified_by_user_id text,
+  guid uuid,
+  record_number text,
+  record_title text,
+  division text,
+  spec_section text,
+  type_of_company text,
+  types_of_labor text,
+  classification text,
+  erpcustomer_or_vendor_display text,
+  has_access integer,
+  display_address text,
+  -- Optional insurance (x007_e_…)
+  insurance_x007_e_insurance_id integer,
+  insurance_x007_e_company_id integer,
+  insurance_x007_e_policy_name text,
+  insurance_x007_e_policy_number text,
+  insurance_x007_e_received_date timestamp,
+  insurance_x007_e_start_date timestamp,
+  insurance_x007_e_expire_date timestamp,
+  insurance_x007_e_amount numeric(18,4),
+  insurance_x007_e_reference text,
+  insurance_x007_e_carrier text,
+  insurance_x007_e_contact text,
+  insurance_x007_e_telephone text,
+  insurance_x007_e_notes text,
+  insurance_x007_e_is_alert boolean,
+  insurance_x007_e_when_created timestamp,
+  insurance_x007_e_created_by text,
+  insurance_x007_e_created_by_user_id text,
+  insurance_x007_e_last_modified timestamp,
+  insurance_x007_e_last_modified_by text,
+  insurance_x007_e_last_modified_by_user_id text,
+  insurance_x007_e_guid uuid
+);
+
+-- File Links
+CREATE TABLE IF NOT EXISTS cano_mgmt.file_links (
+  row_num bigint,
+  file_link_id integer PRIMARY KEY,
+  linked_table_type integer,
+  linked_guid uuid,
+  file_version_id integer,
+  comment_guid uuid,
+  annotation_guid uuid,
+  project_id integer,
+  include_in_notifications boolean,
+  source integer,
+  file_id integer,
+  file_sid text,
+  file_name text,
+  file_type text,
+  parent_id integer,
+  description text,
+  external_file_location text,
+  external_file_name text,
+  static_type integer,
+  file_size bigint,
+  in_temporary_folder boolean,
+  is_quick_upload boolean,
+  upload_required boolean,
+  file_version_guid uuid,
+  when_created timestamp,
+  created_by text,
+  created_by_contact_id integer,
+  created_by_user_id text,
+  created_by_display_name text,
+  last_modified timestamp,
+  last_modified_by text,
+  last_modified_by_user_id text,
+  guid uuid,
+  deleted boolean,
+  access_type integer,
+  source_type integer,
+  photo_id integer,
+  photo_date_captured timestamp,
+  photo_description text,
+  file_upload_date timestamp,
+  photo_name text,
+  thumbnail_etag timestamp,
+  project_is_tcas_fms boolean,
+  thumbnail text,
+  file_url text
+);
+
+CREATE TABLE IF NOT EXISTS cano_mgmt.file_links_all (
+  file_link_id integer PRIMARY KEY,
+  linked_table_type integer,
+  linked_guid uuid,
+  file_version_id integer,
+  comment_guid uuid,
+  annotation_guid uuid,
+  project_id integer,
+  include_in_notifications boolean,
+  source integer,
+  file_id integer,
+  file_sid text,
+  file_name text,
+  file_type text,
+  parent_id integer,
+  description text,
+  external_file_location text,
+  external_file_name text,
+  static_type integer,
+  file_size bigint,
+  in_temporary_folder boolean,
+  is_quick_upload boolean,
+  upload_required boolean,
+  file_version_guid uuid,
+  when_created timestamp,
+  created_by text,
+  created_by_contact_id integer,
+  created_by_user_id text,
+  created_by_display_name text,
+  last_modified timestamp,
+  last_modified_by text,
+  last_modified_by_user_id text,
+  guid uuid,
+  deleted boolean,
+  access_type integer,
+  source_type integer,
+  photo_id integer,
+  photo_date_captured timestamp,
+  photo_description text,
+  file_upload_date timestamp,
+  photo_name text,
+  thumbnail_etag timestamp,
+  project_is_tcas_fms boolean,
+  thumbnail text,
+  file_url text,
+  activity_when_created timestamp,
+  activity_comment_guid uuid,
+  comment_type integer
+);
+
+CREATE TABLE IF NOT EXISTS cano_mgmt.file_links_child_records (
+  row_num bigint,
+  file_link_id integer PRIMARY KEY,
+  linked_table_type integer,
+  linked_guid uuid,
+  file_version_id integer,
+  comment_guid uuid,
+  annotation_guid uuid,
+  project_id integer,
+  include_in_notifications boolean,
+  source integer,
+  file_id integer,
+  file_sid text,
+  file_name text,
+  file_type text,
+  parent_id integer,
+  description text,
+  external_file_location text,
+  external_file_name text,
+  static_type integer,
+  file_size bigint,
+  in_temporary_folder boolean,
+  is_quick_upload boolean,
+  upload_required boolean,
+  file_version_guid uuid,
+  when_created timestamp,
+  created_by text,
+  created_by_contact_id integer,
+  created_by_user_id text,
+  created_by_display_name text,
+  last_modified timestamp,
+  last_modified_by text,
+  last_modified_by_user_id text,
+  guid uuid,
+  deleted boolean,
+  access_type integer,
+  source_type integer,
+  photo_id integer,
+  photo_date_captured timestamp,
+  photo_description text,
+  file_upload_date timestamp,
+  photo_name text,
+  thumbnail_etag timestamp,
+  project_is_tcas_fms boolean,
+  thumbnail text,
+  file_url text
+);
+
+-- Model View Links
+CREATE TABLE IF NOT EXISTS cano_mgmt.model_view_links (
+  row_num bigint,
+  model_view_link_id integer PRIMARY KEY,
+  linked_table_type integer,
+  linked_guid uuid,
+  tcproject_id text,
+  view_id text,
+  view_name text,
+  view_thumbnail text,
+  comment_guid uuid,
+  annotation_guid uuid,
+  partition integer,
+  include_in_notifications boolean,
+  deleted boolean,
+  when_created timestamp,
+  created_by text,
+  created_by_user_id text,
+  created_by_contact_id integer,
+  last_modified timestamp,
+  last_modified_by text,
+  last_modified_by_user_id text,
+  project_id integer,
+  guid uuid,
+  created_by_display_name text,
+  created_by_company text,
+  created_by_company_id integer,
+  model_view_url text
+);
+
+CREATE TABLE IF NOT EXISTS cano_mgmt.model_view_links_all (
+  model_view_link_id integer PRIMARY KEY,
+  linked_table_type integer,
+  linked_guid uuid,
+  tcproject_id text,
+  view_id text,
+  view_name text,
+  view_thumbnail text,
+  comment_guid uuid,
+  annotation_guid uuid,
+  partition integer,
+  include_in_notifications boolean,
+  deleted boolean,
+  when_created timestamp,
+  created_by text,
+  created_by_user_id text,
+  created_by_contact_id integer,
+  last_modified timestamp,
+  last_modified_by text,
+  last_modified_by_user_id text,
+  project_id integer,
+  guid uuid,
+  created_by_display_name text,
+  created_by_company text,
+  created_by_company_id integer,
+  model_view_url text,
+  activity_when_created timestamp,
+  activity_comment_guid uuid,
+  comment_type integer
+);
+
+CREATE TABLE IF NOT EXISTS cano_mgmt.model_view_links_child_records (
+  row_num bigint,
+  model_view_link_id integer PRIMARY KEY,
+  linked_table_type integer,
+  linked_guid uuid,
+  tcproject_id text,
+  view_id text,
+  view_name text,
+  view_thumbnail text,
+  comment_guid uuid,
+  annotation_guid uuid,
+  partition integer,
+  include_in_notifications boolean,
+  deleted boolean,
+  when_created timestamp,
+  created_by text,
+  created_by_user_id text,
+  created_by_contact_id integer,
+  last_modified timestamp,
+  last_modified_by text,
+  last_modified_by_user_id text,
+  project_id integer,
+  guid uuid,
+  created_by_display_name text,
+  created_by_company text,
+  created_by_company_id integer,
+  model_view_url text
+);
+
+-- Potential CO Items for Contract
+CREATE TABLE IF NOT EXISTS cano_mgmt.potential_coitems_for_contract (
+  pcoitem_id integer PRIMARY KEY,
+  pcoid integer,
+  item_number text,
+  description text,
+  bdgt_code_id integer,
+  bdgt_original_quantity numeric(18,4),
+  bdgt_original_unit_price numeric(18,4),
+  bdgt_original_estimate numeric(18,4),
+  bdgt_proposed_quantity numeric(18,4),
+  bdgt_proposed_unit_price numeric(18,4),
+  bdgt_proposed_amount numeric(18,4),
+  bdgt_approved_quantity numeric(18,4),
+  bdgt_approved_unit_price numeric(18,4),
+  bdgt_approved_amount numeric(18,4),
+  bdgt_applied_quantity numeric(18,4),
+  bdgt_applied_unit_price numeric(18,4),
+  bdgt_applied_amount numeric(18,4),
+  bdgt_applied_hours numeric(18,4),
+  bdgt_allocation_code integer,
+  cost_original_quantity numeric(18,4),
+  cost_original_unit_price numeric(18,4),
+  cost_original_estimate numeric(18,4),
+  cost_proposed_quantity numeric(18,4),
+  cost_proposed_unit_price numeric(18,4),
+  cost_proposed_amount numeric(18,4),
+  cost_approved_quantity numeric(18,4),
+  cost_approved_unit_price numeric(18,4),
+  cost_approved_amount numeric(18,4),
+  cost_applied_quantity numeric(18,4),
+  cost_applied_unit_price numeric(18,4),
+  cost_applied_amount numeric(18,4),
+  cost_applied_hours numeric(18,4),
+  cost_allocation_code integer,
+  uom text,
+  change_order_id integer,
+  contract_id integer,
+  company_id integer,
+  sort_order integer,
+  is_locked_by_sco boolean,
+  invoiced_amount numeric(18,4),
+  balance numeric(18,4),
+  vertical_markup_compounding integer,
+  pcowas_approved_for_budget boolean,
+  deleted boolean,
+  is_temporary_new_record boolean,
+  has_file_link boolean,
+  when_created timestamp,
+  created_by text,
+  created_by_user_id text,
+  last_modified timestamp,
+  last_modified_by text,
+  last_modified_by_user_id text,
+  project_id integer,
+  guid uuid,
+  revenue_included boolean,
+  revenue_markup_percent numeric(18,4),
+  revenue_amount numeric(18,4),
+  revenue_markup_amount numeric(18,4),
+  vertical_markup_percent numeric(18,4),
+  bdgt_code text,
+  sconumber text,
+  scosequence integer,
+  scois_approved_for_budget boolean,
+  scoguid uuid,
+  scochange_order_id integer,
+  item_contract_id integer,
+  item_contract_guid uuid,
+  contract_number text,
+  company_name text,
+  revenue_contract_item text,
+  has_locked_invoices boolean,
+  has_access integer,
+  pconumber text,
+  pcodescription text,
+  pcoguid uuid,
+  potential_co_x007_e_is_approved_for_budget boolean,
+  record_url text,
+  projects_x007_e_name text,
+  projects_x007_e_number text,
+  projects_x007_e_company_name text,
+  projects_x007_e_address text,
+  projects_x007_e_job_tel text,
+  projects_x007_e_job_fax text,
+  company_address text,
+  contract_x007_e_contract_number text,
+  contract_x007_e_type_id integer,
+  contract_x007_e_type text,
+  contract_x007_e_description text,
+  contract_x007_e_contract_date timestamp,
+  contract_x007_e_is_approved_for_budget boolean
+);
+
+-- Contracts & derivados
+CREATE TABLE IF NOT EXISTS cano_mgmt.contracts (
+  contract_id integer PRIMARY KEY,
+  contract_number text,
+  contract_number_numeric integer,
+  description text,
+  type_id integer,
+  is_commit boolean,
+  rules_code integer,
+  is_unit_price boolean,
+  spec_section_id integer,
+  addenda text,
+  exhibits text,
+  reference text,
+  scope_of_work text,
+  notes text,
+  general_retain_percent numeric(18,4),
+  stored_mat_retain_percent numeric(18,4),
+  original_value numeric(18,4),
+  change_value numeric(18,4),
+  revised_value numeric(18,4),
+  potential_change_value numeric(18,4),
+  potential_value numeric(18,4),
+  to_company_id integer,
+  to_contact_id integer,
+  to_signed_by_contact_id integer,
+  to_signed_by_title text,
+  from_company_id integer,
+  from_contact_id integer,
+  from_signed_by_contact_id integer,
+  from_signed_by_title text,
+  first_witness text,
+  second_witness text,
+  sign_block_comments text,
+  required_date timestamp,
+  contract_date timestamp,
+  issued_date timestamp,
+  executed_date timestamp,
+  ntp timestamp,
+  actual_start timestamp,
+  orig_subst_compl_date timestamp,
+  days_to_final numeric(18,4),
+  orig_final_compl_date timestamp,
+  adjusted_days numeric(18,4),
+  current_subst_compl_date timestamp,
+  current_final_compl_date timestamp,
+  actual_subst_compl_date timestamp,
+  actual_final_compl_date timestamp,
+  percent_dbe numeric(18,4),
+  percent_mbe numeric(18,4),
+  percent_wbe numeric(18,4),
+  percent_vbe numeric(18,4),
+  percent_sbe numeric(18,4),
+  work_comp_retainage numeric(18,4),
+  mat_stored_retainage numeric(18,4),
+  bid_bond text,
+  payment_bond text,
+  perform_bond text,
+  bid_package_number text,
+  is_approved_for_budget boolean,
+  erpintegration_status integer,
+  erpstatus_message text,
+  erpcode text,
+  author_company_id integer,
+  author_contact_id integer,
+  shared_with integer,
+  deleted boolean,
+  workflow_state integer,
+  is_locked boolean,
+  when_created timestamp,
+  created_by text,
+  created_by_user_id text,
+  created_by_contact_id integer,
+  last_modified timestamp,
+  last_modified_by text,
+  last_modified_by_user_id text,
+  project_id integer,
+  guid uuid,
+  has_access integer,
+  record_number text,
+  record_title text,
+  type text,
+  spec_section text,
+  to_company_name text,
+  to_contact_name text,
+  to_contact_user_id text,
+  to_signed_by_contact_name text,
+  to_signed_by_contact_user_id text,
+  from_company_name text,
+  from_contact_name text,
+  from_contact_user_id text,
+  from_signed_by_contact_name text,
+  from_signed_by_contact_user_id text,
+  workflow_state_name text,
+  workflow_state_color text,
+  workflow_state_text_color text,
+  workflow_state_type integer,
+  author_company_name text,
+  author_contact_name text,
+  author_contact_user_id text,
+  created_by_display_name text,
+  workflow_state_permission_level integer,
+  record_url text,
+  projects_x007_e_name text,
+  projects_x007_e_number text,
+  projects_x007_e_company_name text,
+  projects_x007_e_address text,
+  projects_x007_e_job_tel text,
+  projects_x007_e_job_fax text,
+  to_contact_address text,
+  to_company_address text,
+  from_contact_address text,
+  from_company_address text,
+  author_contact_address text,
+  author_company_address text,
+  to_signed_by_contact_address text,
+  to_signed_by_company_address text,
+  from_signed_by_contact_address text,
+  from_signed_by_company_address text
+);
+
+CREATE TABLE IF NOT EXISTS cano_mgmt.contracts_summary (
+  contract_id integer,
+  contract_number text,
+  contract_number_numeric integer,
+  description text,
+  type_id integer,
+  is_commit boolean,
+  rules_code integer,
+  is_unit_price boolean,
+  spec_section_id integer,
+  addenda text,
+  exhibits text,
+  reference text,
+  scope_of_work text,
+  notes text,
+  general_retain_percent numeric(18,4),
+  stored_mat_retain_percent numeric(18,4),
+  original_value numeric(18,4),
+  change_value numeric(18,4),
+  revised_value numeric(18,4),
+  potential_change_value numeric(18,4),
+  potential_value numeric(18,4),
+  to_company_id integer,
+  to_contact_id integer,
+  to_signed_by_contact_id integer,
+  to_signed_by_title text,
+  from_company_id integer,
+  from_contact_id integer,
+  from_signed_by_contact_id integer,
+  from_signed_by_title text,
+  first_witness text,
+  second_witness text,
+  sign_block_comments text,
+  required_date timestamp,
+  contract_date timestamp,
+  issued_date timestamp,
+  executed_date timestamp,
+  ntp timestamp,
+  actual_start timestamp,
+  orig_subst_compl_date timestamp,
+  days_to_final numeric(18,4),
+  orig_final_compl_date timestamp,
+  adjusted_days numeric(18,4),
+  current_subst_compl_date timestamp,
+  current_final_compl_date timestamp,
+  actual_subst_compl_date timestamp,
+  actual_final_compl_date timestamp,
+  percent_dbe numeric(18,4),
+  percent_mbe numeric(18,4),
+  percent_wbe numeric(18,4),
+  percent_vbe numeric(18,4),
+  percent_sbe numeric(18,4),
+  work_comp_retainage numeric(18,4),
+  mat_stored_retainage numeric(18,4),
+  bid_bond text,
+  payment_bond text,
+  perform_bond text,
+  bid_package_number text,
+  is_approved_for_budget boolean,
+  erpintegration_status integer,
+  erpstatus_message text,
+  erpcode text,
+  author_company_id integer,
+  author_contact_id integer,
+  shared_with integer,
+  deleted boolean,
+  workflow_state integer,
+  is_locked boolean,
+  when_created timestamp,
+  created_by text,
+  created_by_user_id text,
+  created_by_contact_id integer,
+  last_modified timestamp,
+  last_modified_by text,
+  last_modified_by_user_id text,
+  project_id integer,
+  guid uuid,
+  has_access integer,
+  record_number text,
+  record_title text,
+  type text,
+  spec_section text,
+  to_company_name text,
+  to_contact_name text,
+  to_contact_user_id text,
+  to_signed_by_contact_name text,
+  to_signed_by_contact_user_id text,
+  from_company_name text,
+  from_contact_name text,
+  from_contact_user_id text,
+  from_signed_by_contact_name text,
+  from_signed_by_contact_user_id text,
+  workflow_state_name text,
+  workflow_state_color text,
+  workflow_state_text_color text,
+  workflow_state_type integer,
+  author_company_name text,
+  author_contact_name text,
+  author_contact_user_id text,
+  created_by_display_name text,
+  workflow_state_permission_level integer,
+  record_url text,
+  projects_x007_e_name text,
+  projects_x007_e_number text,
+  projects_x007_e_company_name text,
+  projects_x007_e_address text,
+  projects_x007_e_job_tel text,
+  projects_x007_e_job_fax text,
+  to_contact_address text,
+  to_company_address text,
+  from_contact_address text,
+  from_company_address text,
+  author_contact_address text,
+  author_company_address text,
+  open_assignments text,
+  courtesy_copies text
+);
+
+CREATE TABLE IF NOT EXISTS cano_mgmt.contract_sched_of_values (
+  sof_vitem_id integer PRIMARY KEY,
+  contract_id integer,
+  item_number text,
+  bdgt_code_id integer,
+  revenue_code_id integer,
+  description text,
+  scheduled_qty numeric(18,4),
+  uom text,
+  unit_price numeric(18,4),
+  scheduled_value numeric(18,4),
+  notes text,
+  spec_section_id integer,
+  material_code text,
+  scheduled_hours numeric(18,4),
+  invoiced_amt numeric(18,4),
+  balance numeric(18,4),
+  retainage numeric(18,4),
+  forecast_start_date timestamp,
+  forecast_finish_date timestamp,
+  forecast_alloc_type integer,
+  is_locked_by_ciitem boolean,
+  sort_order integer,
+  deleted boolean,
+  when_created timestamp,
+  created_by text,
+  created_by_user_id text,
+  last_modified timestamp,
+  last_modified_by text,
+  last_modified_by_user_id text,
+  project_id integer,
+  guid uuid,
+  bdgt_code text,
+  budget_x007_e_description text,
+  spec_section text,
+  revenue_code text,
+  revenue_code_code text,
+  revenue_code_description text,
+  contract_number text,
+  contract_description text,
+  contracts_x007_e_is_commit boolean,
+  contracts_x007_e_is_unit_price boolean,
+  contracts_x007_e_addenda text,
+  contracts_x007_e_exhibits text,
+  contracts_x007_e_reference text,
+  contracts_x007_e_scope_of_work text,
+  contracts_x007_e_notes text,
+  contracts_x007_e_general_retain_percent numeric(18,4),
+  contracts_x007_e_stored_mat_retain_percent numeric(18,4),
+  contracts_x007_e_original_value numeric(18,4),
+  contracts_x007_e_change_value numeric(18,4),
+  contracts_x007_e_revised_value numeric(18,4),
+  contracts_x007_e_potential_change_value numeric(18,4),
+  contracts_x007_e_to_company_id integer,
+  contracts_x007_e_to_company_name text,
+  contracts_x007_e_to_contact_id integer,
+  contracts_x007_e_to_contact_name text,
+  contracts_x007_e_to_signed_by_title text,
+  contracts_x007_e_from_company_id integer,
+  contracts_x007_e_from_company_name text,
+  contracts_x007_e_from_contact_id integer,
+  contracts_x007_e_from_contact_name text,
+  contracts_x007_e_from_signed_by_title text,
+  contracts_x007_e_first_witness text,
+  contracts_x007_e_second_witness text,
+  contracts_x007_e_sign_block_comments text,
+  contracts_x007_e_required_date timestamp,
+  contracts_x007_e_contract_date timestamp,
+  contracts_x007_e_issued_date timestamp,
+  contracts_x007_e_executed_date timestamp,
+  contracts_x007_e_ntp timestamp,
+  contracts_x007_e_actual_start timestamp,
+  contracts_x007_e_orig_subst_compl_date timestamp,
+  contracts_x007_e_days_to_final numeric(18,4),
+  contracts_x007_e_orig_final_compl_date timestamp,
+  contracts_x007_e_adjusted_days numeric(18,4),
+  contracts_x007_e_current_subst_compl_date timestamp,
+  contracts_x007_e_current_final_compl_date timestamp,
+  contracts_x007_e_actual_subst_compl_date timestamp,
+  contracts_x007_e_actual_final_compl_date timestamp,
+  contracts_x007_e_percent_dbe numeric(18,4),
+  contracts_x007_e_percent_mbe numeric(18,4),
+  contracts_x007_e_percent_wbe numeric(18,4),
+  contracts_x007_e_percent_vbe numeric(18,4),
+  contracts_x007_e_percent_sbe numeric(18,4),
+  contracts_x007_e_work_comp_retainage numeric(18,4),
+  contracts_x007_e_mat_stored_retainage numeric(18,4),
+  contracts_x007_e_bid_bond text,
+  contracts_x007_e_payment_bond text,
+  contracts_x007_e_perform_bond text,
+  contracts_x007_e_bid_package_number text,
+  contracts_x007_e_is_approved_for_budget boolean,
+  contracts_x007_e_workflow_state integer,
+  contracts_x007_e_workflow_state_name text,
+  contracts_x007_e_workflow_state_type integer,
+  contracts_x007_e_is_locked boolean,
+  contracts_x007_e_type_id integer,
+  contracts_x007_e_type text,
+  contracts_x007_e_rules_code integer,
+  contracts_x007_e_to_signed_by_contact_id integer,
+  contracts_x007_e_to_signed_by_contact_name text,
+  contracts_x007_e_from_signed_by_contact_id integer,
+  contracts_x007_e_from_signed_by_contact_name text,
+  contracts_x007_e_author_company_id integer,
+  contracts_x007_e_author_company_name text,
+  contracts_x007_e_author_contact_id integer,
+  contracts_x007_e_author_contact_name text,
+  contracts_x007_e_spec_section_id integer,
+  contracts_x007_e_spec_section text,
+  contracts_x007_e_shared_with integer,
+  contracts_x007_e_created_by_contact_id integer,
+  contracts_x007_e_created_by_display_name text,
+  contracts_x007_e_created_by_user_id text,
+  contracts_x007_e_when_created timestamp,
+  contracts_x007_e_last_modified timestamp,
+  contracts_x007_e_last_modified_by text,
+  contracts_x007_e_last_modified_by_user_id text,
+  record_url text,
+  projects_x007_e_name text,
+  projects_x007_e_number text,
+  projects_x007_e_company_name text,
+  projects_x007_e_address text,
+  projects_x007_e_job_tel text,
+  projects_x007_e_job_fax text
+);
+
+CREATE TABLE IF NOT EXISTS cano_mgmt.contract_sched_of_values_with_budget_code_details (
+  sof_vitem_id integer PRIMARY KEY,
+  contract_id integer,
+  item_number text,
+  bdgt_code_id integer,
+  revenue_code_id integer,
+  description text,
+  scheduled_qty numeric(18,4),
+  uom text,
+  unit_price numeric(18,4),
+  scheduled_value numeric(18,4),
+  notes text,
+  spec_section_id integer,
+  material_code text,
+  scheduled_hours numeric(18,4),
+  invoiced_amt numeric(18,4),
+  balance numeric(18,4),
+  retainage numeric(18,4),
+  forecast_start_date timestamp,
+  forecast_finish_date timestamp,
+  forecast_alloc_type integer,
+  is_locked_by_ciitem boolean,
+  sort_order integer,
+  deleted boolean,
+  when_created timestamp,
+  created_by text,
+  created_by_user_id text,
+  last_modified timestamp,
+  last_modified_by text,
+  last_modified_by_user_id text,
+  project_id integer,
+  guid uuid,
+  bdgt_code text,
+  budget_x007_e_description text,
+  spec_section text,
+  revenue_code text,
+  revenue_code_code text,
+  revenue_code_description text,
+  contract_number text,
+  contract_description text,
+  contracts_x007_e_is_commit boolean,
+  contracts_x007_e_is_unit_price boolean,
+  contracts_x007_e_addenda text,
+  contracts_x007_e_exhibits text,
+  contracts_x007_e_reference text,
+  contracts_x007_e_scope_of_work text,
+  contracts_x007_e_notes text,
+  contracts_x007_e_general_retain_percent numeric(18,4),
+  contracts_x007_e_stored_mat_retain_percent numeric(18,4),
+  contracts_x007_e_original_value numeric(18,4),
+  contracts_x007_e_change_value numeric(18,4),
+  contracts_x007_e_revised_value numeric(18,4),
+  contracts_x007_e_potential_change_value numeric(18,4),
+  contracts_x007_e_to_company_id integer,
+  contracts_x007_e_to_company_name text,
+  contracts_x007_e_to_contact_id integer,
+  contracts_x007_e_to_contact_name text,
+  contracts_x007_e_to_signed_by_title text,
+  contracts_x007_e_from_company_id integer,
+  contracts_x007_e_from_company_name text,
+  contracts_x007_e_from_contact_id integer,
+  contracts_x007_e_from_contact_name text,
+  contracts_x007_e_from_signed_by_title text,
+  contracts_x007_e_first_witness text,
+  contracts_x007_e_second_witness text,
+  contracts_x007_e_sign_block_comments text,
+  contracts_x007_e_required_date timestamp,
+  contracts_x007_e_contract_date timestamp,
+  contracts_x007_e_issued_date timestamp,
+  contracts_x007_e_executed_date timestamp,
+  contracts_x007_e_ntp timestamp,
+  contracts_x007_e_actual_start timestamp,
+  contracts_x007_e_orig_subst_compl_date timestamp,
+  contracts_x007_e_days_to_final numeric(18,4),
+  contracts_x007_e_orig_final_compl_date timestamp,
+  contracts_x007_e_adjusted_days numeric(18,4),
+  contracts_x007_e_current_subst_compl_date timestamp,
+  contracts_x007_e_current_final_compl_date timestamp,
+  contracts_x007_e_actual_subst_compl_date timestamp,
+  contracts_x007_e_actual_final_compl_date timestamp,
+  contracts_x007_e_percent_dbe numeric(18,4),
+  contracts_x007_e_percent_mbe numeric(18,4),
+  contracts_x007_e_percent_wbe numeric(18,4),
+  contracts_x007_e_percent_vbe numeric(18,4),
+  contracts_x007_e_percent_sbe numeric(18,4),
+  contracts_x007_e_work_comp_retainage numeric(18,4),
+  contracts_x007_e_mat_stored_retainage numeric(18,4),
+  contracts_x007_e_bid_bond text,
+  contracts_x007_e_payment_bond text,
+  contracts_x007_e_perform_bond text,
+  contracts_x007_e_bid_package_number text,
+  contracts_x007_e_is_approved_for_budget boolean,
+  contracts_x007_e_workflow_state integer,
+  contracts_x007_e_workflow_state_name text,
+  contracts_x007_e_workflow_state_type integer,
+  contracts_x007_e_is_locked boolean,
+  contracts_x007_e_type_id integer,
+  contracts_x007_e_type text,
+  contracts_x007_e_rules_code integer,
+  contracts_x007_e_to_signed_by_contact_id integer,
+  contracts_x007_e_to_signed_by_contact_name text,
+  contracts_x007_e_from_signed_by_contact_id integer,
+  contracts_x007_e_from_signed_by_contact_name text,
+  contracts_x007_e_author_company_id integer,
+  contracts_x007_e_author_company_name text,
+  contracts_x007_e_author_contact_id integer,
+  contracts_x007_e_author_contact_name text,
+  contracts_x007_e_spec_section_id integer,
+  contracts_x007_e_spec_section text,
+  contracts_x007_e_shared_with integer,
+  contracts_x007_e_created_by_contact_id integer,
+  contracts_x007_e_created_by_display_name text,
+  contracts_x007_e_created_by_user_id text,
+  contracts_x007_e_when_created timestamp,
+  contracts_x007_e_last_modified timestamp,
+  contracts_x007_e_last_modified_by text,
+  contracts_x007_e_last_modified_by_user_id text,
+  record_url text,
+  projects_x007_e_name text,
+  projects_x007_e_number text,
+  projects_x007_e_company_name text,
+  projects_x007_e_address text,
+  projects_x007_e_job_tel text,
+  projects_x007_e_job_fax text,
+  budget_code_group1 text,
+  budget_code_group1_description text,
+  budget_code_group2 text,
+  budget_code_group2_description text,
+  budget_code_group3 text,
+  budget_code_group3_description text,
+  budget_code_group4 text,
+  budget_code_group4_description text,
+  budget_code_group5 text,
+  budget_code_group5_description text,
+  budget_code_group6 text,
+  budget_code_group6_description text,
+  budget_code_group7 text,
+  budget_code_group7_description text,
+  budget_code_group8 text,
+  budget_code_group8_description text,
+  budget_code_group9 text,
+  budget_code_group9_description text
+);
+
+-- Contract Clarifications
+CREATE TABLE IF NOT EXISTS cano_mgmt.contract_clarifications (
+  clarification_id integer PRIMARY KEY,
+  contract_id integer,
+  type_id integer,
+  item_number text,
+  description text,
+  notes text,
+  reference text,
+  sort_order integer,
+  deleted boolean,
+  project_id integer,
+  when_created timestamp,
+  created_by text,
+  created_by_user_id text,
+  last_modified timestamp,
+  last_modified_by text,
+  last_modified_by_user_id text,
+  guid uuid,
+  type text,
+  contracts_x007_e_is_approved_for_budget boolean
+);
+
+-- Contract Prime Contract CO Links
+CREATE TABLE IF NOT EXISTS cano_mgmt.contract_prime_contract_colinks (
+  change_order_id integer,
+  contract_id integer,
+  pcconumber text,
+  pcconumber_numeric integer,
+  sequence integer,
+  to_company_id integer,
+  to_contact_id integer,
+  to_signed_by_contact_id integer,
+  to_signed_by_title text,
+  from_company_id integer,
+  from_contact_id integer,
+  from_signed_by_contact_id integer,
+  from_signed_by_title text,
+  description text,
+  date timestamp,
+  ntpdate timestamp,
+  executed_date timestamp,
+  category_id integer,
+  reference text,
+  net_prev_approved_days numeric(18,4),
+  approved_days numeric(18,4),
+  substantial_compl_date timestamp,
+  net_prev_approved_amount numeric(18,4),
+  approved_amount numeric(18,4),
+  notes text,
+  is_locked_by_pcco boolean,
+  erpintegration_status integer,
+  erpstatus_message text,
+  erpcode text,
+  shared_with integer,
+  deleted boolean,
+  workflow_state integer,
+  is_locked boolean,
+  author_company_id integer,
+  author_contact_id integer,
+  when_created timestamp,
+  created_by text,
+  created_by_user_id text,
+  created_by_contact_id integer,
+  last_modified timestamp,
+  last_modified_by text,
+  last_modified_by_user_id text,
+  project_id integer,
+  guid uuid,
+  has_access integer,
+  record_number text,
+  record_title text,
+  contract_number text,
+  contract_number_only text,
+  approved_amount_changes_to_this_co numeric(18,4),
+  approved_day_changes_to_this_co numeric(18,4),
+  contract_original_value numeric(18,4),
+  contract_orig_subst_compl_date timestamp,
+  contract_revised_value numeric(18,4),
+  contract_current_subst_compl_date timestamp,
+  is_latest integer,
+  category text,
+  to_company_name text,
+  to_contact_name text,
+  to_contact_user_id text,
+  to_signed_by_contact_name text,
+  to_signed_by_contact_user_id text,
+  from_company_name text,
+  from_contact_name text,
+  from_contact_user_id text,
+  from_signed_by_contact_name text,
+  from_signed_by_contact_user_id text,
+  workflow_state_name text,
+  workflow_state_color text,
+  workflow_state_text_color text,
+  workflow_state_type integer,
+  workflow_state_permission_level integer,
+  author_company_name text,
+  author_contact_name text,
+  author_contact_user_id text,
+  created_by_display_name text,
+  to_contact_address text,
+  to_company_address text,
+  from_contact_address text,
+  from_company_address text,
+  author_contact_address text,
+  author_company_address text
+);
+-- =========================================================
+-- PARTE 2 — ALTER TABLE (ADD CONSTRAINT) - REGLAS DE NEGOCIO
+-- Esquema: cano_mgmt
+-- =========================================================
+
+-- 1) Regla de negocio PO: Una PO se identifica por (project_id, poid)
+ALTER TABLE cano_mgmt.purchase_orders
+  ADD CONSTRAINT uq_purchase_orders_project_poid
+  UNIQUE (project_id, poid);
+
+-- 2) FKs compuestas de hijos de PO → purchase_orders(project_id, poid)
+ALTER TABLE cano_mgmt.purchase_order_items
+  ADD CONSTRAINT fk_poi_project_poid_to_po_project_poid
+  FOREIGN KEY (project_id, poid)
+  REFERENCES cano_mgmt.purchase_orders (project_id, poid);
+
+ALTER TABLE cano_mgmt.purchase_order_items_with_budget_code_details
+  ADD CONSTRAINT fk_poiwbd_project_poid_to_po_project_poid
+  FOREIGN KEY (project_id, poid)
+  REFERENCES cano_mgmt.purchase_orders (project_id, poid);
+
+ALTER TABLE cano_mgmt.purchase_orders_summary
+  ADD CONSTRAINT fk_posum_project_poid_to_po_project_poid
+  FOREIGN KEY (project_id, poid)
+  REFERENCES cano_mgmt.purchase_orders (project_id, poid);
+
+-- 3) FKs a projects(project_id) para PO y sus hijos
+ALTER TABLE cano_mgmt.purchase_orders
+  ADD CONSTRAINT fk_purchase_orders_project_id_to_projects_project_id
+  FOREIGN KEY (project_id) REFERENCES cano_mgmt.projects(project_id);
+
+ALTER TABLE cano_mgmt.purchase_order_items
+  ADD CONSTRAINT fk_purchase_order_items_project_id_to_projects_project_id
+  FOREIGN KEY (project_id) REFERENCES cano_mgmt.projects(project_id);
+
+ALTER TABLE cano_mgmt.purchase_order_items_with_budget_code_details
+  ADD CONSTRAINT fk_purchase_order_items_with_budget_code_details_project_id_to_projects_project_id
+  FOREIGN KEY (project_id) REFERENCES cano_mgmt.projects(project_id);
+
+ALTER TABLE cano_mgmt.purchase_orders_summary
+  ADD CONSTRAINT fk_purchase_orders_summary_project_id_to_projects_project_id
+  FOREIGN KEY (project_id) REFERENCES cano_mgmt.projects(project_id);
+
+-- 4) Relaciones básicas Company/Contacts/Projects
+ALTER TABLE cano_mgmt.projects
+  ADD CONSTRAINT fk_projects_company_id_to_company_company_id
+  FOREIGN KEY (company_id) REFERENCES cano_mgmt.company(company_id);
+
+ALTER TABLE cano_mgmt.projects_logo
+  ADD CONSTRAINT fk_projects_logo_project
+  FOREIGN KEY (project_id) REFERENCES cano_mgmt.projects(project_id);
+
+ALTER TABLE cano_mgmt.contacts
+  ADD CONSTRAINT fk_contacts_company_id_to_company_company_id
+  FOREIGN KEY (company_id) REFERENCES cano_mgmt.company(company_id);
+
+ALTER TABLE cano_mgmt.company_with_optional_insurance
+  ADD CONSTRAINT fk_company_with_optional_insurance_company_id_to_company_company_id
+  FOREIGN KEY (company_id) REFERENCES cano_mgmt.company(company_id);
+
+-- 5) Activity / Links / Comments / Assignees → projects(project_id)
+ALTER TABLE cano_mgmt.activity_stream
+  ADD CONSTRAINT fk_activity_stream_project_id_to_projects_project_id
+  FOREIGN KEY (project_id) REFERENCES cano_mgmt.projects(project_id);
+
+ALTER TABLE cano_mgmt.activity_stream_child_records
+  ADD CONSTRAINT fk_activity_stream_child_records_project_id_to_projects_project_id
+  FOREIGN KEY (project_id) REFERENCES cano_mgmt.projects(project_id);
+
+ALTER TABLE cano_mgmt.all_links
+  ADD CONSTRAINT fk_all_links_project_id_to_projects_project_id
+  FOREIGN KEY (project_id) REFERENCES cano_mgmt.projects(project_id);
+
+ALTER TABLE cano_mgmt.all_links_all
+  ADD CONSTRAINT fk_all_links_all_project_id_to_projects_project_id
+  FOREIGN KEY (project_id) REFERENCES cano_mgmt.projects(project_id);
+
+ALTER TABLE cano_mgmt.all_links_child_records
+  ADD CONSTRAINT fk_all_links_child_records_project_id_to_projects_project_id
+  FOREIGN KEY (project_id) REFERENCES cano_mgmt.projects(project_id);
+
+ALTER TABLE cano_mgmt.comments
+  ADD CONSTRAINT fk_comments_project_id_to_projects_project_id
+  FOREIGN KEY (project_id) REFERENCES cano_mgmt.projects(project_id);
+
+ALTER TABLE cano_mgmt.comments_child_records
+  ADD CONSTRAINT fk_comments_child_records_project_id_to_projects_project_id
+  FOREIGN KEY (project_id) REFERENCES cano_mgmt.projects(project_id);
+
+ALTER TABLE cano_mgmt.assignees
+  ADD CONSTRAINT fk_assignees_project_id_to_projects_project_id
+  FOREIGN KEY (project_id) REFERENCES cano_mgmt.projects(project_id);
+
+ALTER TABLE cano_mgmt.assignees_child_records
+  ADD CONSTRAINT fk_assignees_child_records_project_id_to_projects_project_id
+  FOREIGN KEY (project_id) REFERENCES cano_mgmt.projects(project_id);
+
+ALTER TABLE cano_mgmt.file_links
+  ADD CONSTRAINT fk_file_links_project_id_to_projects_project_id
+  FOREIGN KEY (project_id) REFERENCES cano_mgmt.projects(project_id);
+
+ALTER TABLE cano_mgmt.file_links_all
+  ADD CONSTRAINT fk_file_links_all_project_id_to_projects_project_id
+  FOREIGN KEY (project_id) REFERENCES cano_mgmt.projects(project_id);
+
+ALTER TABLE cano_mgmt.file_links_child_records
+  ADD CONSTRAINT fk_file_links_child_records_project_id_to_projects_project_id
+  FOREIGN KEY (project_id) REFERENCES cano_mgmt.projects(project_id);
+
+ALTER TABLE cano_mgmt.model_view_links
+  ADD CONSTRAINT fk_model_view_links_project_id_to_projects_project_id
+  FOREIGN KEY (project_id) REFERENCES cano_mgmt.projects(project_id);
+
+ALTER TABLE cano_mgmt.model_view_links_all
+  ADD CONSTRAINT fk_model_view_links_all_project_id_to_projects_project_id
+  FOREIGN KEY (project_id) REFERENCES cano_mgmt.projects(project_id);
+
+ALTER TABLE cano_mgmt.model_view_links_child_records
+  ADD CONSTRAINT fk_model_view_links_child_records_project_id_to_projects_project_id
+  FOREIGN KEY (project_id) REFERENCES cano_mgmt.projects(project_id);
+
+ALTER TABLE cano_mgmt.potential_coitems_for_contract
+  ADD CONSTRAINT fk_potential_coitems_for_contract_project_id_to_projects_project_id
+  FOREIGN KEY (project_id) REFERENCES cano_mgmt.projects(project_id);
+
+ALTER TABLE cano_mgmt.record_links
+  ADD CONSTRAINT fk_record_links_project_id_to_projects_project_id
+  FOREIGN KEY (project_id) REFERENCES cano_mgmt.projects(project_id);
+
+ALTER TABLE cano_mgmt.record_links_all
+  ADD CONSTRAINT fk_record_links_all_project_id_to_projects_project_id
+  FOREIGN KEY (project_id) REFERENCES cano_mgmt.projects(project_id);
+
+ALTER TABLE cano_mgmt.record_links_child_records
+  ADD CONSTRAINT fk_record_links_child_records_project_id_to_projects_project_id
+  FOREIGN KEY (project_id) REFERENCES cano_mgmt.projects(project_id);
+
+ALTER TABLE cano_mgmt.tcto_do_links
+  ADD CONSTRAINT fk_tcto_do_links_project_id_to_projects_project_id
+  FOREIGN KEY (project_id) REFERENCES cano_mgmt.projects(project_id);
+
+ALTER TABLE cano_mgmt.tcto_do_links_all
+  ADD CONSTRAINT fk_tcto_do_links_all_project_id_to_projects_project_id
+  FOREIGN KEY (project_id) REFERENCES cano_mgmt.projects(project_id);
+
+ALTER TABLE cano_mgmt.tcto_do_links_child_records
+  ADD CONSTRAINT fk_tcto_do_links_child_records_project_id_to_projects_project_id
+  FOREIGN KEY (project_id) REFERENCES cano_mgmt.projects(project_id);
+
+-- 6) Assignees/Contacts/Company (FKs adicionales útiles)
+ALTER TABLE cano_mgmt.assignees
+  ADD CONSTRAINT fk_assignees_company_id_to_company_company_id
+  FOREIGN KEY (company_id) REFERENCES cano_mgmt.company(company_id);
+
+ALTER TABLE cano_mgmt.assignees
+  ADD CONSTRAINT fk_assignees_contact_id_to_contacts_contact_id
+  FOREIGN KEY (contact_id) REFERENCES cano_mgmt.contacts(contact_id);
+
+ALTER TABLE cano_mgmt.assignees_child_records
+  ADD CONSTRAINT fk_assignees_child_records_company_id_to_company_company_id
+  FOREIGN KEY (company_id) REFERENCES cano_mgmt.company(company_id);
+
+ALTER TABLE cano_mgmt.assignees_child_records
+  ADD CONSTRAINT fk_assignees_child_records_contact_id_to_contacts_contact_id
+  FOREIGN KEY (contact_id) REFERENCES cano_mgmt.contacts(contact_id);
+
+-- 7) Record links → activity_stream(linked_record_id)
+ALTER TABLE cano_mgmt.record_links
+  ADD CONSTRAINT fk_record_links_linked_record_id_to_activity_stream_linked_record_id
+  FOREIGN KEY (linked_record_id) REFERENCES cano_mgmt.activity_stream(linked_record_id);
+
+ALTER TABLE cano_mgmt.record_links_all
+  ADD CONSTRAINT fk_record_links_all_linked_record_id_to_activity_stream_linked_record_id
+  FOREIGN KEY (linked_record_id) REFERENCES cano_mgmt.activity_stream(linked_record_id);
+
+ALTER TABLE cano_mgmt.record_links_child_records
+  ADD CONSTRAINT fk_record_links_child_records_linked_record_id_to_activity_stream_linked_record_id
+  FOREIGN KEY (linked_record_id) REFERENCES cano_mgmt.activity_stream(linked_record_id);
+
+-- 8) Contracts y derivados
+ALTER TABLE cano_mgmt.contracts
+  ADD CONSTRAINT fk_contracts_project_id_to_projects_project_id
+  FOREIGN KEY (project_id) REFERENCES cano_mgmt.projects(project_id);
+
+ALTER TABLE cano_mgmt.contracts_summary
+  ADD CONSTRAINT fk_contracts_summary_contract_id_to_contracts_contract_id
+  FOREIGN KEY (contract_id) REFERENCES cano_mgmt.contracts(contract_id);
+
+ALTER TABLE cano_mgmt.contracts_summary
+  ADD CONSTRAINT fk_contracts_summary_project_id_to_projects_project_id
+  FOREIGN KEY (project_id) REFERENCES cano_mgmt.projects(project_id);
+
+ALTER TABLE cano_mgmt.contract_sched_of_values
+  ADD CONSTRAINT fk_contract_sched_of_values_contract_id_to_contracts_contract_id
+  FOREIGN KEY (contract_id) REFERENCES cano_mgmt.contracts(contract_id);
+
+ALTER TABLE cano_mgmt.contract_sched_of_values
+  ADD CONSTRAINT fk_contract_sched_of_values_project_id_to_projects_project_id
+  FOREIGN KEY (project_id) REFERENCES cano_mgmt.projects(project_id);
+
+ALTER TABLE cano_mgmt.contract_sched_of_values_with_budget_code_details
+  ADD CONSTRAINT fk_contract_sched_of_values_with_budget_code_details_contract_id_to_contracts_contract_id
+  FOREIGN KEY (contract_id) REFERENCES cano_mgmt.contracts(contract_id);
+
+ALTER TABLE cano_mgmt.contract_sched_of_values_with_budget_code_details
+  ADD CONSTRAINT fk_contract_sched_of_values_with_budget_code_details_project_id_to_projects_project_id
+  FOREIGN KEY (project_id) REFERENCES cano_mgmt.projects(project_id);
+
+ALTER TABLE cano_mgmt.contract_clarifications
+  ADD CONSTRAINT fk_contract_clarifications_contract_id_to_contracts_contract_id
+  FOREIGN KEY (contract_id) REFERENCES cano_mgmt.contracts(contract_id);
+
+ALTER TABLE cano_mgmt.contract_clarifications
+  ADD CONSTRAINT fk_contract_clarifications_project_id_to_projects_project_id
+  FOREIGN KEY (project_id) REFERENCES cano_mgmt.projects(project_id);
+
+ALTER TABLE cano_mgmt.contract_prime_contract_colinks
+  ADD CONSTRAINT fk_contract_prime_contract_colinks_contract_id_to_contracts_contract_id
+  FOREIGN KEY (contract_id) REFERENCES cano_mgmt.contracts(contract_id);
+
+ALTER TABLE cano_mgmt.contract_prime_contract_colinks
+  ADD CONSTRAINT fk_contract_prime_contract_colinks_project_id_to_projects_project_id
+  FOREIGN KEY (project_id) REFERENCES cano_mgmt.projects(project_id);
+
+ALTER TABLE cano_mgmt.contract_subcontract_colinks
+  ADD CONSTRAINT fk_contract_subcontract_colinks_contract_id_to_contracts_contract_id
+  FOREIGN KEY (contract_id) REFERENCES cano_mgmt.contracts(contract_id);
+
+ALTER TABLE cano_mgmt.contract_subcontract_colinks
+  ADD CONSTRAINT fk_contract_subcontract_colinks_project_id_to_projects_project_id
+  FOREIGN KEY (project_id) REFERENCES cano_mgmt.projects(project_id);
+
+-- 9) Subcontract / Sub_contract
+ALTER TABLE cano_mgmt.subcontract_co
+  ADD CONSTRAINT fk_subcontract_co_contract_id_to_contracts_contract_id
+  FOREIGN KEY (contract_id) REFERENCES cano_mgmt.contracts(contract_id);
+
+ALTER TABLE cano_mgmt.subcontract_co
+  ADD CONSTRAINT fk_subcontract_co_project_id_to_projects_project_id
+  FOREIGN KEY (project_id) REFERENCES cano_mgmt.projects(project_id);
+
+ALTER TABLE cano_mgmt.subcontract_co_summary
+  ADD CONSTRAINT fk_subcontract_co_summary_contract_id_to_contracts_contract_id
+  FOREIGN KEY (contract_id) REFERENCES cano_mgmt.contracts(contract_id);
+
+ALTER TABLE cano_mgmt.subcontract_co_summary
+  ADD CONSTRAINT fk_subcontract_co_summary_project_id_to_projects_project_id
+  FOREIGN KEY (project_id) REFERENCES cano_mgmt.projects(project_id);
+
+ALTER TABLE cano_mgmt.sub_contract_co_with_pcoitem_links
+  ADD CONSTRAINT fk_sub_contract_co_with_pcoitem_links_contract_id_to_contracts_contract_id
+  FOREIGN KEY (contract_id) REFERENCES cano_mgmt.contracts(contract_id);
+
+ALTER TABLE cano_mgmt.sub_contract_co_with_pcoitem_links
+  ADD CONSTRAINT fk_sub_contract_co_with_pcoitem_links_project_id_to_projects_project_id
+  FOREIGN KEY (project_id) REFERENCES cano_mgmt.projects(project_id);
+
+ALTER TABLE cano_mgmt.sub_contract_copcoitem_links
+  ADD CONSTRAINT fk_sub_contract_copcoitem_links_contract_id_to_contracts_contract_id
+  FOREIGN KEY (contract_id) REFERENCES cano_mgmt.contracts(contract_id);
+
+ALTER TABLE cano_mgmt.sub_contract_copcoitem_links
+  ADD CONSTRAINT fk_sub_contract_copcoitem_links_company_id_to_company_company_id
+  FOREIGN KEY (company_id) REFERENCES cano_mgmt.company(company_id);
+
+ALTER TABLE cano_mgmt.sub_contract_copcoitem_links
+  ADD CONSTRAINT fk_sub_contract_copcoitem_links_project_id_to_projects_project_id
+  FOREIGN KEY (project_id) REFERENCES cano_mgmt.projects(project_id);
+
+ALTER TABLE cano_mgmt.sub_contract_copcoitem_links_with_budget_code_details
+  ADD CONSTRAINT fk_sub_contract_copcoitem_links_with_budget_code_details_contract_id_to_contracts_contract_id
+  FOREIGN KEY (contract_id) REFERENCES cano_mgmt.contracts(contract_id);
+
+ALTER TABLE cano_mgmt.sub_contract_copcoitem_links_with_budget_code_details
+  ADD CONSTRAINT fk_sub_contract_copcoitem_links_with_budget_code_details_company_id_to_company_company_id
+  FOREIGN KEY (company_id) REFERENCES cano_mgmt.company(company_id);
+
+ALTER TABLE cano_mgmt.sub_contract_copcoitem_links_with_budget_code_details
+  ADD CONSTRAINT fk_sub_contract_copcoitem_links_with_budget_code_details_project_id_to_projects_project_id
+  FOREIGN KEY (project_id) REFERENCES cano_mgmt.projects(project_id);
+
+-- ===========================================
+-- PARTE 3 — CREATE INDEX (apoyo a FKs y joins)
+-- Esquema: cano_mgmt
+-- ===========================================
+
+-- 1) Hijos de Purchase Orders → necesitan índice compuesto (project_id, poid)
+CREATE INDEX IF NOT EXISTS idx_poi_project_poid
+  ON cano_mgmt.purchase_order_items (project_id, poid);
+
+CREATE INDEX IF NOT EXISTS idx_poiwbd_project_poid
+  ON cano_mgmt.purchase_order_items_with_budget_code_details (project_id, poid);
+
+CREATE INDEX IF NOT EXISTS idx_posum_project_poid
+  ON cano_mgmt.purchase_orders_summary (project_id, poid);
+
+-- 2) Índices por FKs a projects(project_id)
+CREATE INDEX IF NOT EXISTS idx_projects_logo_project_id
+  ON cano_mgmt.projects_logo (project_id);
+
+CREATE INDEX IF NOT EXISTS idx_activity_stream_project_id
+  ON cano_mgmt.activity_stream (project_id);
+CREATE INDEX IF NOT EXISTS idx_activity_stream_child_records_project_id
+  ON cano_mgmt.activity_stream_child_records (project_id);
+
+CREATE INDEX IF NOT EXISTS idx_all_links_project_id
+  ON cano_mgmt.all_links (project_id);
+CREATE INDEX IF NOT EXISTS idx_all_links_all_project_id
+  ON cano_mgmt.all_links_all (project_id);
+CREATE INDEX IF NOT EXISTS idx_all_links_child_records_project_id
+  ON cano_mgmt.all_links_child_records (project_id);
+
+CREATE INDEX IF NOT EXISTS idx_comments_project_id
+  ON cano_mgmt.comments (project_id);
+CREATE INDEX IF NOT EXISTS idx_comments_child_records_project_id
+  ON cano_mgmt.comments_child_records (project_id);
+
+CREATE INDEX IF NOT EXISTS idx_assignees_project_id
+  ON cano_mgmt.assignees (project_id);
+CREATE INDEX IF NOT EXISTS idx_assignees_child_records_project_id
+  ON cano_mgmt.assignees_child_records (project_id);
+
+CREATE INDEX IF NOT EXISTS idx_file_links_project_id
+  ON cano_mgmt.file_links (project_id);
+CREATE INDEX IF NOT EXISTS idx_file_links_all_project_id
+  ON cano_mgmt.file_links_all (project_id);
+CREATE INDEX IF NOT EXISTS idx_file_links_child_records_project_id
+  ON cano_mgmt.file_links_child_records (project_id);
+
+CREATE INDEX IF NOT EXISTS idx_model_view_links_project_id
+  ON cano_mgmt.model_view_links (project_id);
+CREATE INDEX IF NOT EXISTS idx_model_view_links_all_project_id
+  ON cano_mgmt.model_view_links_all (project_id);
+CREATE INDEX IF NOT EXISTS idx_model_view_links_child_records_project_id
+  ON cano_mgmt.model_view_links_child_records (project_id);
+
+CREATE INDEX IF NOT EXISTS idx_potential_coitems_for_contract_project_id
+  ON cano_mgmt.potential_coitems_for_contract (project_id);
+
+CREATE INDEX IF NOT EXISTS idx_record_links_project_id
+  ON cano_mgmt.record_links (project_id);
+CREATE INDEX IF NOT EXISTS idx_record_links_all_project_id
+  ON cano_mgmt.record_links_all (project_id);
+CREATE INDEX IF NOT EXISTS idx_record_links_child_records_project_id
+  ON cano_mgmt.record_links_child_records (project_id);
+
+CREATE INDEX IF NOT EXISTS idx_tcto_do_links_project_id
+  ON cano_mgmt.tcto_do_links (project_id);
+CREATE INDEX IF NOT EXISTS idx_tcto_do_links_all_project_id
+  ON cano_mgmt.tcto_do_links_all (project_id);
+CREATE INDEX IF NOT EXISTS idx_tcto_do_links_child_records_project_id
+  ON cano_mgmt.tcto_do_links_child_records (project_id);
+
+CREATE INDEX IF NOT EXISTS idx_purchase_orders_project_id
+  ON cano_mgmt.purchase_orders (project_id);
+CREATE INDEX IF NOT EXISTS idx_purchase_order_items_project_id
+  ON cano_mgmt.purchase_order_items (project_id);
+CREATE INDEX IF NOT EXISTS idx_purchase_order_items_wbd_project_id
+  ON cano_mgmt.purchase_order_items_with_budget_code_details (project_id);
+CREATE INDEX IF NOT EXISTS idx_purchase_orders_summary_project_id
+  ON cano_mgmt.purchase_orders_summary (project_id);
+
+-- 3) Índices por FKs a company(company_id)
+CREATE INDEX IF NOT EXISTS idx_projects_company_id
+  ON cano_mgmt.projects (company_id);
+CREATE INDEX IF NOT EXISTS idx_contacts_company_id
+  ON cano_mgmt.contacts (company_id);
+CREATE INDEX IF NOT EXISTS idx_company_with_opt_ins_company_id
+  ON cano_mgmt.company_with_optional_insurance (company_id);
+
+CREATE INDEX IF NOT EXISTS idx_assignees_company_id
+  ON cano_mgmt.assignees (company_id);
+CREATE INDEX IF NOT EXISTS idx_assignees_child_records_company_id
+  ON cano_mgmt.assignees_child_records (company_id);
+
+CREATE INDEX IF NOT EXISTS idx_sub_contract_copcoitem_links_company_id
+  ON cano_mgmt.sub_contract_copcoitem_links (company_id);
+CREATE INDEX IF NOT EXISTS idx_sub_contract_copcoitem_links_bcd_company_id
+  ON cano_mgmt.sub_contract_copcoitem_links_with_budget_code_details (company_id);
+
+CREATE INDEX IF NOT EXISTS idx_potential_coitems_for_contract_company_id
+  ON cano_mgmt.potential_coitems_for_contract (company_id);
+
+-- 4) Índices por FKs a contacts(contact_id)
+CREATE INDEX IF NOT EXISTS idx_assignees_contact_id
+  ON cano_mgmt.assignees (contact_id);
+CREATE INDEX IF NOT EXISTS idx_assignees_child_records_contact_id
+  ON cano_mgmt.assignees_child_records (contact_id);
+
+-- 5) Índices por FKs a contracts(contract_id)
+CREATE INDEX IF NOT EXISTS idx_contracts_project_id
+  ON cano_mgmt.contracts (project_id);
+
+CREATE INDEX IF NOT EXISTS idx_contracts_summary_contract_id
+  ON cano_mgmt.contracts_summary (contract_id);
+CREATE INDEX IF NOT EXISTS idx_contracts_summary_project_id
+  ON cano_mgmt.contracts_summary (project_id);
+
+CREATE INDEX IF NOT EXISTS idx_contract_sov_contract_id
+  ON cano_mgmt.contract_sched_of_values (contract_id);
+CREATE INDEX IF NOT EXISTS idx_contract_sov_project_id
+  ON cano_mgmt.contract_sched_of_values (project_id);
+
+CREATE INDEX IF NOT EXISTS idx_contract_sov_bcd_contract_id
+  ON cano_mgmt.contract_sched_of_values_with_budget_code_details (contract_id);
+CREATE INDEX IF NOT EXISTS idx_contract_sov_bcd_project_id
+  ON cano_mgmt.contract_sched_of_values_with_budget_code_details (project_id);
+
+CREATE INDEX IF NOT EXISTS idx_contract_clarifications_contract_id
+  ON cano_mgmt.contract_clarifications (contract_id);
+CREATE INDEX IF NOT EXISTS idx_contract_clarifications_project_id
+  ON cano_mgmt.contract_clarifications (project_id);
+
+CREATE INDEX IF NOT EXISTS idx_contract_prime_colinks_contract_id
+  ON cano_mgmt.contract_prime_contract_colinks (contract_id);
+CREATE INDEX IF NOT EXISTS idx_contract_prime_colinks_project_id
+  ON cano_mgmt.contract_prime_contract_colinks (project_id);
+
+CREATE INDEX IF NOT EXISTS idx_contract_subcontract_colinks_contract_id
+  ON cano_mgmt.contract_subcontract_colinks (contract_id);
+CREATE INDEX IF NOT EXISTS idx_contract_subcontract_colinks_project_id
+  ON cano_mgmt.contract_subcontract_colinks (project_id);
+
+CREATE INDEX IF NOT EXISTS idx_subcontract_co_contract_id
+  ON cano_mgmt.subcontract_co (contract_id);
+CREATE INDEX IF NOT EXISTS idx_subcontract_co_project_id
+  ON cano_mgmt.subcontract_co (project_id);
+
+CREATE INDEX IF NOT EXISTS idx_subcontract_co_summary_contract_id
+  ON cano_mgmt.subcontract_co_summary (contract_id);
+CREATE INDEX IF NOT EXISTS idx_subcontract_co_summary_project_id
+  ON cano_mgmt.subcontract_co_summary (project_id);
+
+CREATE INDEX IF NOT EXISTS idx_sub_contract_co_with_pcoitem_links_contract_id
+  ON cano_mgmt.sub_contract_co_with_pcoitem_links (contract_id);
+CREATE INDEX IF NOT EXISTS idx_sub_contract_co_with_pcoitem_links_project_id
+  ON cano_mgmt.sub_contract_co_with_pcoitem_links (project_id);
+
+CREATE INDEX IF NOT EXISTS idx_sub_contract_copcoitem_links_contract_id
+  ON cano_mgmt.sub_contract_copcoitem_links (contract_id);
+CREATE INDEX IF NOT EXISTS idx_sub_contract_copcoitem_links_project_id
+  ON cano_mgmt.sub_contract_copcoitem_links (project_id);
+
+CREATE INDEX IF NOT EXISTS idx_sub_contract_copcoitem_links_bcd_contract_id
+  ON cano_mgmt.sub_contract_copcoitem_links_with_budget_code_details (contract_id);
+CREATE INDEX IF NOT EXISTS idx_sub_contract_copcoitem_links_bcd_project_id
+  ON cano_mgmt.sub_contract_copcoitem_links_with_budget_code_details (project_id);
+
+-- 6) Índices por FKs a activity_stream(linked_record_id)
+CREATE INDEX IF NOT EXISTS idx_record_links_linked_record_id
+  ON cano_mgmt.record_links (linked_record_id);
+CREATE INDEX IF NOT EXISTS idx_record_links_all_linked_record_id
+  ON cano_mgmt.record_links_all (linked_record_id);
+CREATE INDEX IF NOT EXISTS idx_record_links_child_records_linked_record_id
+  ON cano_mgmt.record_links_child_records (linked_record_id);
